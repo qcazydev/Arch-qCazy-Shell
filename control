@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -e
+cd -- "$(dirname -- "$0")"
+base="$PWD"
+state="$HOME/.local/state/qcazy-black-1"
+mkdir -p "$state"
+ipc(){ timeout 3 qs -p "$base/shell/shell.qml" ipc call qcazy "$@"; }
+live(){ ipc ping 2>/dev/null | grep -q 'qcazy-1'; }
+start(){
+    if live; then return; fi
+    if [[ -z "$WAYLAND_DISPLAY" || -z "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
+        echo 'Запусти в Kitty внутри Hyprland.'; exit 1
+    fi
+    if pgrep -xu "$UID" waybar >/dev/null; then echo 'Уже работает Waybar. Эта тема не выключает чужие панели.'; fi
+    nohup qs -p "$base/shell/shell.qml" </dev/null >"$state/shell.log" 2>&1 &
+    pid=$!
+    for i in {1..30}; do
+        sleep .3
+        if live; then echo 'qCazy Black запущен.'; return; fi
+        kill -0 "$pid" 2>/dev/null || break
+    done
+    echo "Проверь журнал $state/shell.log"
+    tail -30 "$state/shell.log"
+    exit 1
+}
+stop(){ if live; then ipc stop || true; fi; }
+case "$1" in
+    start) start;;
+    status) if live; then echo 'Панель работает'; else echo 'Панель не найдена'; fi
+        if test -f .managed-path; then echo 'Конфиг подключён'; fi;;
+    stop) stop;;
+    restart) stop; sleep 1; start;;
+    term) exec kitty --config "$base/shell/kitty.conf";;
+    find|focus|drawer|island|home|zen|close|night) ipc toggle "$1";;
+    enable) start; python extras/manage.py enable;;
+    disable) python extras/manage.py disable; stop;;
+    *) echo 'start / status / enable / disable / restart / stop / home / drawer / find'; exit 2;;
+esac

@@ -1,0 +1,41 @@
+import QtQuick
+Canvas {
+    property string icon: ""
+    property color ink: "#fafafa"
+    onIconChanged: requestPaint()
+    onInkChanged: requestPaint()
+    onPaint: {
+        var c=getContext("2d"); c.reset();c.save(); c.scale(width/24,height/24)
+        c.lineWidth=1.85;c.strokeStyle=ink;c.fillStyle=ink;c.lineJoin="round";c.lineCap="round"
+        function line(p,fill) {
+            c.beginPath();c.moveTo(p[0],p[1])
+            for(var i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+            if(fill){c.closePath();c.fill()}else c.stroke()
+        }
+        function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill)c.fill();else c.stroke()}
+        function arc(x,y,r,a,b){c.beginPath();c.arc(x,y,r,a,b);c.stroke()}
+        switch(icon){
+        case "arch":line([1,23,12,1,23,23,16,19,14,14,10,14,8,19],true);break
+        case "files":line([2,6,9,6,11,8,22,8,22,20,2,20,2,6]);line([2,11,22,11]);break
+        case "term":line([3,5,10,12,3,19]);line([12,19,21,19]);break
+        case "browser":circle(12,12,10);line([2,12,22,12]);c.beginPath();c.moveTo(12,2);c.bezierCurveTo(5,6,5,18,12,22);c.bezierCurveTo(19,18,19,6,12,2);c.stroke();break
+        case "code":line([8,6,2,12,8,18]);line([16,6,22,12,16,18]);line([14,3,10,21]);break
+        case "chat":line([12,1,15,9,23,12,15,15,12,23,9,15,1,12,9,9],true);break
+        case "spotify":circle(12,12,10);for(var k=0;k<3;k++){c.beginPath();c.moveTo(6+k,8+k*3.4);c.quadraticCurveTo(12,6+k*3.4,18-k,9+k*3.4);c.stroke()}break
+        case "wifi":for(var j=0;j<3;j++)arc(12,19,5+5*j,-2.36,-.78);circle(12,19,1.3,true);break
+        case "bt":line([5,6,18,17,11,22,11,2,18,7,5,18]);break
+        case "volume":case "mute":line([2,9,6,9,11,5,11,19,6,15,2,15,2,9]);if(icon==="volume"){arc(12,12,5,-.8,.8);arc(12,12,9,-.85,.85)}else{line([16,10,21,15]);line([16,15,21,10])}break
+        case "tune":line([2,7,7,7]);circle(10,7,3);line([13,7,22,7]);line([2,17,12,17]);circle(15,17,3);line([18,17,22,17]);break
+        case "play":line([6,3,21,12,6,21],true);break
+        case "pause":c.fillRect(6,4,4,16);c.fillRect(14,4,4,16);break
+        case "previous":case "next":if(icon==="previous"){c.translate(24,0);c.scale(-1,1)}line([4,5,16,12,4,19],true);c.fillRect(16,5,3,14);break
+        case "power":arc(12,13,9,-1.03,4.17);line([12,2,12,12]);break
+        case "close":line([5,5,19,19]);line([19,5,5,19]);break
+        case "lock":c.strokeRect(4,10,16,11);arc(12,10,5,Math.PI,2*Math.PI);circle(12,15,1,true);break
+        case "moon":c.beginPath();c.moveTo(11,2);c.bezierCurveTo(-3,6,2,27,17,20);c.lineTo(22,16);c.bezierCurveTo(12,18,6,9,11,2);c.fill();break
+        case "shot":c.strokeRect(3,5,18,14);circle(12,12,4);break
+        default:circle(12,12,7);break
+        }
+        c.restore()
+    }
+}
