@@ -1,0 +1,58 @@
+name: Refresh qCazy Shell artwork
+on:
+  push:
+    branches: [release-assets]
+    paths: ['.github/workflows/refresh.yml']
+permissions:
+  contents: write
+concurrency: qcazy-publish
+jobs:
+  publish:
+    if: github.repository == 'qcazydev/Arch-qCazy-Shell' && github.ref == 'refs/heads/release-assets'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      TARGET: 2244af2274919d410e06386b720a40a3496cc713
+      PACKAGE: qCazy-Shell-1.0.0
+    steps:
+      - name: Validate distribution against the exact source revision and artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA" "$TARGET"
+          git checkout -q --detach "$GITHUB_SHA"
+          sha256sum --strict -c "$PACKAGE.sha256"
+          unzip -tq "$PACKAGE.zip"
+          mkdir "$RUNNER_TEMP/src" "$RUNNER_TEMP/archive"
+          git archive "$TARGET" | tar -xf - -C "$RUNNER_TEMP/src"
+          unzip -q "$PACKAGE.zip" -d "$RUNNER_TEMP/archive"
+          diff -qr --exclude=.gitignore "$RUNNER_TEMP/src" "$RUNNER_TEMP/archive/$PACKAGE"
+          test "$(git hash-object "$RUNNER_TEMP/src/shell/arch-logo.png")" = 307194f6abefd00926fe7567eb7049f4cd7fb615
+      - name: Update the existing release in place
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/git/ref/heads/main" --jq .object.sha)" = "$TARGET"
+          test "$(gh api "$api/git/ref/tags/v1.0.0" --jq .object.sha)" = 3cdf6a35bd73be10dc16460825741274e2b137b7
+          data=$(gh api "$api/releases/tags/v1.0.0")
+          test "$(jq -r '.id' <<< "$data")" = 497707021
+          test "$(jq -r '.immutable' <<< "$data")" = false
+          test "$(jq -r '[.assets[].id] | sort | map(tostring) | join(",")' <<< "$data")" = 942673302,942673304,942673305
+          gh api --method PATCH "$api/git/refs/tags/v1.0.0" -f sha="$TARGET" -F force=true --silent
+          gh release upload v1.0.0 -R "$GITHUB_REPOSITORY" --clobber "$PACKAGE.zip" "$PACKAGE.mp4" "$PACKAGE.sha256"
+          gh release edit v1.0.0 -R "$GITHUB_REPOSITORY" --target "$TARGET" --notes-file notes.md --latest=true
+          test "$(gh api "$api/git/ref/tags/v1.0.0" --jq .object.sha)" = "$TARGET"
+      - name: Compare all three public downloads to the verified files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release download v1.0.0 -R "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/verify"
+          for file in "$PACKAGE.zip" "$PACKAGE.mp4" "$PACKAGE.sha256"; do
+            cmp "$file" "$RUNNER_TEMP/verify/$file"
+          done
