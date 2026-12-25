@@ -23,6 +23,7 @@ fi
 mkdir -p "$HOME/.local/share"
 mkdir "$dir"
 cp -R shell extras control README.md "$dir/"
+if [[ -f docs/guide.md ]]; then cp docs/guide.md "$dir/README.md"; fi
 chmod 700 "$dir/control"
 chmod 700 "$dir/extras/island-notify"
 echo "Пробный запуск. Автозагрузка пока выключена. Шестерёнка справа открывает настройки."
