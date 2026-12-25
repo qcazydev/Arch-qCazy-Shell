@@ -88,7 +88,7 @@ Card {
     }
 
     Rectangle{x:209;y:1;width:1;height:parent.height-2;color:"#303033"}
-    Glyph{x:25;y:25;width:29;height:29;icon:"arch";ink:s.ink}
+    ArchLogo { x: 25; y: 25; width: 29; height: 29 }
     Head{x:66;y:23;text:"qCazy";font.pixelSize:21;font.bold:true}
     Hint{x:66;y:53;text:"S H E L L    /    1 . 0 . 0";font.pixelSize:10}
     Column{x:13;y:102;spacing:6

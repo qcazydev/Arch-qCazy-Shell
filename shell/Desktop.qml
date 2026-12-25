@@ -55,15 +55,7 @@ Item {
             opacity:stack.infoOn?1:0;visible:opacity>0
             Behavior on opacity{NumberAnimation{duration:220*desk.h.speed}}
             Behavior on y{NumberAnimation{duration:480*desk.h.speed;easing.type:Easing.OutCubic}}
-            Canvas{
-                x:24;y:50;width:128;height:130;property color ink:desk.h.accent;onInkChanged:requestPaint()
-                onPaint:{
-                    let c=getContext("2d");c.strokeStyle=ink;c.lineWidth=1.7;c.lineJoin="round"
-                    c.beginPath();c.moveTo(63,3);c.lineTo(125,124);c.lineTo(86,102)
-                    c.bezierCurveTo(83,61,45,61,42,102);c.lineTo(3,124);c.closePath();c.stroke()
-                    c.beginPath();c.moveTo(46,37);c.lineTo(69,58);c.lineTo(43,44);c.stroke()
-                }
-            }
+            ArchLogo { x: 25; y: 53; width: 128; height: 128 }
             Rectangle{x:178;y:27;width:1;height:180;color:"#454545"}
             Column{
                 x:202;y:23;spacing:5

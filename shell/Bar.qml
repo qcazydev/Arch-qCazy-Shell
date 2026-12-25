@@ -7,7 +7,7 @@ Item{
         color:Qt.rgba(.035,.035,.035,bar.h.cfg.glass/100);x:10;y:7;width:bar.width-20;height:39
         Row{
             x:8;anchors.verticalCenter:parent.verticalCenter;spacing:4
-            Key{icon:"arch";onHit:bar.h.route("find")}
+            Key{icon:"arch";size:21;onHit:bar.h.route("find")}
             Repeater{model:bar.width>840?5:3
                 Key{required property int index;label:String(index+1);lit:bar.h.ws===index+1;width:bar.width<900?26:39;height:24;anchors.verticalCenter:parent.verticalCenter;onHit:bar.h.route("ws:"+(index+1))}
             }

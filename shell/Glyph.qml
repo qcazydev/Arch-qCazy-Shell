@@ -4,8 +4,14 @@ Canvas {
     property color ink: "#fafafa"
     onIconChanged: requestPaint()
     onInkChanged: requestPaint()
+    Loader {
+        anchors.fill: parent
+        active: parent.icon === "arch"
+        sourceComponent: ArchLogo {}
+    }
     onPaint: {
         var c=getContext("2d"); c.reset();c.save(); c.scale(width/24,height/24)
+        if (icon === "arch") { c.restore(); return }
         c.lineWidth=1.85;c.strokeStyle=ink;c.fillStyle=ink;c.lineJoin="round";c.lineCap="round"
         function line(p,fill) {
             c.beginPath();c.moveTo(p[0],p[1])
@@ -24,7 +30,6 @@ Canvas {
         case "bell":line([3,18,6,14,6,9]);arc(12,9,6,Math.PI,2*Math.PI);line([18,9,18,14,21,18,3,18]);line([10,21,14,21]);break
         case "steam":circle(16,8,5);circle(16,8,2);circle(7,17,3);line([1,13,7,17]);line([7,14,11,8]);line([10,17,16,13]);break
         case "check":line([4,12,9,17,20,6]);break
-        case "arch":line([1,23,12,1,23,23,16,19,14,14,10,14,8,19],true);break
         case "files":line([2,6,9,6,11,8,22,8,22,20,2,20,2,6]);line([2,11,22,11]);break
         case "term":line([3,5,10,12,3,19]);line([12,19,21,19]);break
         case "browser":circle(12,12,10);line([2,12,22,12]);c.beginPath();c.moveTo(12,2);c.bezierCurveTo(5,6,5,18,12,22);c.bezierCurveTo(19,18,19,6,12,2);c.stroke();break
