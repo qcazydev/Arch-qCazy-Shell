@@ -4,46 +4,104 @@ Item {
     property var data: ({})
     property var bars: []
     property string mode: "Домой"
-    property var modes: ["Домой","Фокус","Код","Музыка","Ночь","Игра","Дзен"]
-    property bool effects:true
+    readonly property var modes: ["Домой","Фокус","Код","Музыка","Ночь","Игра","Дзен"]
+    property var cfg: ({wall:0,dim:5,glass:93,accent:0,position:0,size:100,motion:1,ash:true,pin:false,
+        info:true,player:true,cycle:false,autoGame:true,quietGame:false,phone:false,steam:false,history:false})
+    readonly property color accent: ["#f3f3f3","#b2cffb","#c2e9cc","#ffbfaa","#d0c0ff"][cfg.accent]
+    readonly property bool effects: cfg.ash
+    readonly property bool dockPin: cfg.pin
+    readonly property string wall: {
+        let n=cfg.cycle?(now.getHours()<7?1:now.getHours()<18?0:2):cfg.wall
+        return n===3?(data.custom||"moon.png"):["moon.png","noir.png","ronin.png"][n]
+    }
+    readonly property bool rightSide: cfg.position===0 ? wall==="noir.png" : cfg.position===2
+    readonly property real speed: [0.0,1.0,0.55][cfg.motion]
     property bool island:false
     property bool drawer:false
     property bool finder:false
-    property bool dockPin:false
+    property bool panel:false
+    property int page:0
     property bool started:false
-    property bool quiet: mode==="Игра" || mode==="Дзен"
-    property bool widgets: ["Домой","Музыка","Ночь"].indexOf(mode)>=0
+    readonly property bool quiet: mode==="Игра" || mode==="Дзен"
+    readonly property bool widgets: ["Домой","Музыка","Ночь"].indexOf(mode)>=0
     property string notice:""
+    property string saveText:""
     property int ws:1
     property int windows:0
     property date now: new Date()
     property string headline: data.title || "Музыка"
     property string subtitle: data.artist || data.player || "Запусти плеер"
     property var apps: []
+    property string backMode:""
+    property bool sawGame:false
+    property string phoneId:""
+    readonly property var selected: (data.phones||[]).find(p=>p.id===phoneId) || (data.phones||[])[0] || ({})
     signal command(string key)
+    function put(key,value){
+        if(cfg[key]===value)return
+        let v=Object.assign({},cfg)
+        v[key]=value;cfg=v
+        saveText="Сохранение…"
+        command("pref:"+JSON.stringify([key,value]))
+        if(key==="autoGame")autoMode()
+    }
+    function dismiss(){drawer=false;finder=false;island=false;panel=false}
+    function openPage(i){
+        dismiss();page=i;panel=true
+        if(i===3)command("phones")
+        if(i===4)command("serverinfo")
+        if(i===6)command("notices")
+    }
     function route(key) {
-        if(key==="drawer"){finder=false;island=false;drawer=!drawer}
-        else if(key==="find"){drawer=false;island=false;finder=!finder}
-        else if(key==="island"){drawer=false;finder=false;island=!island}
-        else if(key==="zen")setMode(mode==="Дзен"?"Домой":"Дзен")
-        else if(key==="gaming")setMode("Игра")
+        const pages=["settings","parts","games","phone","servers","tools","events"]
+        if(key==="nextdevice"){let p=data.phones||[];if(p.length)phoneId=p[(p.findIndex(x=>x.id===selected.id)+1)%p.length].id;return}
+        if(pages.includes(key)){
+            const target=pages.indexOf(key)
+            if(panel && page===target)dismiss()
+            else openPage(target)
+        } else if(["drawer","find","island"].includes(key)){
+            const b=key==="find"?"finder":key
+            let show=!h[b];dismiss();h[b]=show
+        } else if(key==="zen")setMode(mode==="Дзен"?"Домой":"Дзен")
+        else if(key==="gaming")setMode(mode==="Игра"?"Домой":"Игра")
         else if(key==="musicmode")setMode("Музыка")
         else if(key==="focus")setMode(mode==="Фокус"?"Домой":"Фокус")
         else if(key==="home")setMode("Домой")
         else if(key==="night")setMode(mode==="Ночь"?"Домой":"Ночь")
-        else if(key==="close"){island=false;drawer=false;finder=false}
-        else {if(["lock","wifi","bluetooth","sound","screenshot"].indexOf(key)>=0)route("close")
-            command(key)}
+        else if(key==="close")dismiss()
+        else {
+            if(["lock","wifi","bluetooth","sound","screenshot","ocr","clip","record","tasks","project","kde","setwall","sendfile","backupfolder","display","translator","mcsetup","serverlog","minecraft","bots","hostiman","browser","steam","mcgame","help","bindings","timer","packages"].includes(key) || key.startsWith("sendfile:"))dismiss()
+            command(key)
+        }
+    }
+    function switchMode(m){
+        const old=mode
+        mode=m
+        if(old==="Игра" || m==="Игра")command(m==="Игра"?"ingame":"outgame")
+        if(!quiet)flash("Режим  ·  "+m)
     }
     function setMode(m) {
-        mode=m;route("close")
+        backMode=""
+        dismiss()
+        switchMode(m)
         if(m==="Код")command("coding")
-        if(!quiet)flash("Режим  ·  "+m)
+    }
+    function autoMode(){
+        const active=cfg.autoGame && !!data.gameOn
+        if(active===sawGame)return
+        sawGame=active
+        if(active && mode!=="Игра"){
+            backMode=mode;dismiss();switchMode("Игра")
+        }else if(!active && backMode){
+            const old=backMode;backMode="";switchMode(old)
+        }
     }
     function flash(s){notice=s;clear.restart()}
     function feed(d) {
+        if(d.prefs){cfg=d.prefs;saveText=d.saved===false?"Не записано":"Сохранено"}
+        if(d.saved!==undefined)saveText=d.saved?"Сохранено":"Ошибка записи"
+        if(d.message)flash(d.message)
         let o=data
-        if(d.message){flash(d.message);return}
         if(d.volume!==undefined && o.volume!==undefined){
             if(d.muted!==o.muted || d.volume!==o.volume)flash(d.muted?"Без звука":"Звук  ·  "+d.volume+"%")
             else if(d.micOff!==o.micOff)flash(d.micOff?"Микрофон выключен":"Микрофон включён")
@@ -51,9 +109,10 @@ Item {
         }
         if(d.bt===true && o.bt===false)flash("Bluetooth включён")
         data=Object.assign({},o,d)
+        if(d.gameOn!==undefined||d.prefs)autoMode()
     }
     function fmt(v){let n=Math.floor(v||0);return Math.floor(n/60)+":"+("0"+n%60).slice(-2)}
     Timer{interval:1000;running:true;repeat:true;onTriggered:h.now=new Date()}
-    Timer{id:clear;interval:2100;onTriggered:h.notice=""}
     Timer{interval:120;running:true;onTriggered:h.started=true}
+    Timer{id:clear;interval:2650;onTriggered:h.notice=""}
 }

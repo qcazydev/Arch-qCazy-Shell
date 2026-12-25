@@ -3,8 +3,8 @@ Card{
     id:find
     required property Hub h
     width:570;height:438;color:"#fa090909"
-    property var commands:["Управление","Режим фокуса","Ночной режим","Снимок экрана","Файлы","Терминал","ChatGPT","Заблокировать","Minecraft Hosting","BotHost","HostiMan","Проекты","Codex CLI","Вернуть рабочий стол","Режим «Музыка»","Режим «Игра»"]
-    property var actions:["drawer","focus","night","screenshot","files","term","chat","lock","minecraft","bots","hostiman","project","codex","home","musicmode","gaming"]
+    property var commands:["Настройки qCazy","Серверы","Android","Игры и запись","Уведомления","Инструменты","Управление","Режим фокуса","Ночной режим","Снимок экрана","Файлы","Терминал","ChatGPT","Заблокировать","Minecraft Hosting","BotHost","HostiMan","Проекты","Codex CLI","Вернуть рабочий стол","Режим «Музыка»","Режим «Игра»","Выдвижной терминал"]
+    property var actions:["settings","servers","phone","games","events","tools","drawer","focus","night","screenshot","files","term","chat","lock","minecraft","bots","hostiman","project","codex","home","musicmode","gaming","scratch"]
     property var matches:{
         const s=query.text.trim().toLowerCase()
         const m=s.match(/^(-?\d{1,12}(?:[.,]\d{1,8})?)\s*([+\-*/])\s*(-?\d{1,12}(?:[.,]\d{1,8})?)$/)

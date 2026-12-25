@@ -15,6 +15,15 @@ Canvas {
         function circle(x,y,r,fill){c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill)c.fill();else c.stroke()}
         function arc(x,y,r,a,b){c.beginPath();c.arc(x,y,r,a,b);c.stroke()}
         switch(icon){
+        case "gear":circle(12,12,8);circle(12,12,3);for(let n=0;n<8;n++){let a=n*.7854;line([12+8*Math.cos(a),12+8*Math.sin(a),12+10.5*Math.cos(a),12+10.5*Math.sin(a)])}break
+        case "wall":c.strokeRect(2,4,20,16);circle(8,9,1.6);line([3,18,8,13,11,16,16,10,22,17]);break
+        case "panels":c.strokeRect(2,4,20,16);line([9,4,9,20]);line([9,12,22,12]);break
+        case "games":c.beginPath();c.moveTo(6,6);c.bezierCurveTo(2,6,-1,22,4,19);c.lineTo(9,15);c.lineTo(15,15);c.bezierCurveTo(26,27,22,6,18,6);c.closePath();c.stroke();line([5,11,9,11]);line([7,9,7,13]);circle(15,12,1,true);circle(18,10,1,true);break
+        case "phone":c.strokeRect(5,2,14,20);line([10,19,14,19]);break
+        case "servers":for(let yy of [3,14]){c.strokeRect(2,yy,20,7);circle(6,yy+3.5,1,true);line([14,yy+3.5,18,yy+3.5])}break
+        case "bell":line([3,18,6,14,6,9]);arc(12,9,6,Math.PI,2*Math.PI);line([18,9,18,14,21,18,3,18]);line([10,21,14,21]);break
+        case "steam":circle(16,8,5);circle(16,8,2);circle(7,17,3);line([1,13,7,17]);line([7,14,11,8]);line([10,17,16,13]);break
+        case "check":line([4,12,9,17,20,6]);break
         case "arch":line([1,23,12,1,23,23,16,19,14,14,10,14,8,19],true);break
         case "files":line([2,6,9,6,11,8,22,8,22,20,2,20,2,6]);line([2,11,22,11]);break
         case "term":line([3,5,10,12,3,19]);line([12,19,21,19]);break

@@ -15,19 +15,19 @@ ShellRoot {
     }
     Process{
         id:bridge
-        command:["python","-u",Quickshell.shellPath("bridge.py")]
+        command:["python","-B","-u",Quickshell.shellPath("bridge.py")]
         stdinEnabled:true
         running:true
         stdout:SplitParser{onRead:line=>{try{stateHub.feed(JSON.parse(line))}catch(e){console.warn(e)}}}
     }
     Process{
         command:["cava","-p",Quickshell.shellPath("cava.conf")]
-        running:stateHub.widgets && stateHub.windows===0
+        running:stateHub.widgets && stateHub.windows===0 && (stateHub.cfg.player||stateHub.mode==="Музыка")
         stdout:SplitParser{onRead:line=>{stateHub.bars=line.split(";").slice(0,48).map(x=>Number(x)||0)}}
     }
     IpcHandler{
         target:"qcazy"
-        function ping():string{return "qcazy-2"}
+        function ping():string{return "qcazy-3"}
         function toggle(what:string):void {stateHub.route(what)}
         function notify(app:string):void {if(!stateHub.data.dnd)stateHub.flash("Уведомление · "+app.slice(0,40))}
         function stop():void {Qt.quit()}
@@ -79,8 +79,29 @@ ShellRoot {
         visible:stateHub.drawer || drawerMove.running
         Drawer{
             h:stateHub;x:stateHub.drawer?0:416
-            Behavior on x{NumberAnimation{id:drawerMove;duration:270;easing.type:Easing.OutCubic}}
+            Behavior on x{NumberAnimation{id:drawerMove;duration:270*stateHub.speed;easing.type:Easing.OutCubic}}
         }
+    }
+    PanelWindow{
+        anchors{top:true;bottom:true;left:true;right:true}
+        WlrLayershell.layer:WlrLayer.Overlay
+        exclusionMode:ExclusionMode.Ignore
+        WlrLayershell.keyboardFocus:stateHub.panel?WlrKeyboardFocus.Exclusive:WlrKeyboardFocus.None
+        visible:stateHub.panel || surface.opacity>0
+        color:"transparent"
+        WlrLayershell.namespace:"qcazy-settings"
+        Item{
+            id:surface;anchors.fill:parent
+            opacity:stateHub.panel?1:0
+            Behavior on opacity{NumberAnimation{duration:190*stateHub.speed}}
+            Rectangle{anchors.fill:parent;color:"#66000000"}
+            MouseArea{anchors.fill:parent;onClicked:stateHub.dismiss()}
+            Studio{
+                id:studio;h:stateHub;anchors.centerIn:parent
+                scale:(.96+.04*surface.opacity)*Math.min(1,(parent.width-32)/width,(parent.height-32)/height)
+            }
+        }
+        onVisibleChanged:if(visible)Qt.callLater(function(){studio.forceActiveFocus()})
     }
     PanelWindow{
         anchors{top:true;bottom:true;left:true;right:true}

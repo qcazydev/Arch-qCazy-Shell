@@ -5,14 +5,14 @@ Item {
     width:398;height:96
     property bool shown:h.started && (hover.hovered||h.windows===0||h.dockPin)
     property real reveal:shown?1:0
-    Behavior on reveal{NumberAnimation{duration:240;easing.type:Easing.OutCubic}}
+    Behavior on reveal{NumberAnimation{duration:240*dock.h.speed;easing.type:Easing.OutCubic}}
     HoverHandler{id:hover}
     Card{
-        x:5;y:96-71*dock.reveal;height:56;width:388
+        color:Qt.rgba(.035,.035,.035,dock.h.cfg.glass/100);x:5;y:96-71*dock.reveal;height:56;width:388
         Row{
             anchors.centerIn:parent;spacing:5
             Repeater{
-                model:["browser","term","chat","spotify","code","files","find"]
+                model:["browser","term","chat",dock.h.cfg.steam?"steam":"spotify","code","files","find"]
                 Item{
                     id:appBtn
                     required property int index
@@ -29,7 +29,7 @@ Item {
                     Rectangle{
                         anchors.bottom:parent.top;anchors.bottomMargin:10;anchors.horizontalCenter:parent.horizontalCenter
                         width:title.implicitWidth+20;height:27;color:"#111";radius:10;visible:k.hot
-                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Firefox","Kitty","ChatGPT","Spotify","Код","Файлы","Поиск"][appBtn.index]}
+                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Firefox","Kitty","ChatGPT",dock.h.cfg.steam?"Steam":"Spotify","Код","Файлы","Поиск"][appBtn.index]}
                     }
                 }
             }

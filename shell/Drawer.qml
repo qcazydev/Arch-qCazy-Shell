@@ -63,12 +63,12 @@ Card{
             Repeater{model:drawer.h.modes
                 Key{required property string modelData;width:87;height:37;label:modelData;lit:drawer.h.mode===modelData;base:"#202020";onHit:drawer.h.setMode(modelData)}
             }
-            Key{width:87;height:37;label:"Пепел";lit:drawer.h.effects;base:"#202020";onHit:drawer.h.effects=!drawer.h.effects}
+            Key{width:87;height:37;label:drawer.h.wall==="noir.png"?"Дождь":"Пепел";lit:drawer.h.effects;base:"#202020";onHit:drawer.h.put("ash",!drawer.h.effects)}
         }
         Row{
             spacing:8
             Key{width:116;base:"#222";label:"Снимок";onHit:delay.start()}
-            Key{width:117;base:"#222";label:"Док всегда";lit:drawer.h.dockPin;onHit:drawer.h.dockPin=!drawer.h.dockPin}
+            Key{width:117;base:"#222";label:"Док всегда";lit:drawer.h.dockPin;onHit:drawer.h.put("pin",!drawer.h.dockPin)}
             Key{width:117;base:"#222";label:"Блокировка";onHit:drawer.h.route("lock")}
         }
         Rectangle{width:366;height:1;color:"#333"}
@@ -77,7 +77,7 @@ Card{
             Key{width:179;height:40;base:"#222";label:drawer.confirm==="reboot"?"Подтвердить?":"Перезагрузка";lit:drawer.confirm==="reboot";onHit:drawer.power("reboot")}
             Key{width:179;height:40;base:"#222";label:drawer.confirm==="poweroff"?"Подтвердить?":"Выключение";lit:drawer.confirm==="poweroff";onHit:drawer.power("poweroff")}
         }
-        Label{font.pixelSize:11;color:"#aaa";text:"qCazy Black     /     2.0                              SSD · свободно"}
+        Key{label:"Настройки    /    qCazy Black 3";height:30;width:366;base:"#161616";onHit:drawer.h.route("settings")}
     }
     Timer{id:delay;interval:380;onRunningChanged:if(running)drawer.h.route("close");onTriggered:drawer.h.route("screenshot")}
 }

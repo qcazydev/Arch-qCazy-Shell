@@ -14,7 +14,7 @@ def emit(**args):
         try:
             print(json.dumps(args, ensure_ascii=False), flush=True)
         except (BrokenPipeError, OSError):
-            os._exit(0)
+            return
 
 def run(*args, timeout=1.6):
     try:
@@ -140,6 +140,15 @@ def action(s):
             else:emit(message='Создай папку ~/Projects для Codex')
         else:emit(message='Codex CLI не установлен')
     elif s=='files':launch('dolphin')
+    elif s=='scratch':
+        try:
+            clients=json.loads(run('hyprctl','-j','clients') or '[]')
+            exists=any(c.get('workspace',{}).get('name')=='special:qcazy' for c in clients)
+            ok=run('hyprctl','dispatch','hl.dsp.workspace.toggle_special("qcazy")')
+            if ok not in ('ok',''):ok=run('hyprctl','dispatch','togglespecialworkspace','qcazy')
+            if ok not in ('ok',''):action('term')
+            elif not exists:launch('kitty','--class','qcazy-terminal','--config',str(ROOT/'kitty.conf'))
+        except (ValueError,TypeError,AttributeError):action('term')
     elif s=='term':launch('kitty','--config',str(ROOT/'kitty.conf'))
     elif s=='browser':launch('firefox')
     elif s=='spotify':
@@ -153,6 +162,7 @@ def action(s):
     elif s=='coding':
         action('term'); action('code'); action('browser')
     elif s=='screenshot':
+        time.sleep(.24)
         region=run('slurp',timeout=60)
         if region:
             try:
@@ -166,8 +176,23 @@ def action(s):
 
 player=''
 if __name__=='__main__':
-    for job in (metrics,status):th.Thread(target=job,daemon=True).start()
-    for line in sys.stdin:
-        key=line.strip()
-        if key=='screenshot':th.Thread(target=action,args=(key,),daemon=True).start()
-        else:action(key)
+    import signal
+    from companion import Session
+    os.umask(0o077)
+    signal.signal(signal.SIGTERM,lambda *_:sys.exit(0))
+    session=Session(run,launch,emit)
+    session.start()
+    try:
+        for job in (metrics,status):th.Thread(target=job,daemon=True).start()
+        for line in sys.stdin:
+            key=line.strip()
+            if key.startswith("pref:"):
+                try:
+                    k,val=json.loads(key[5:])
+                    session.change(k,val)
+                except (TypeError,ValueError):pass
+            elif key in ('ingame','outgame'):session.safe(key)
+            elif key=='screenshot':th.Thread(target=action,args=(key,),daemon=True).start()
+            elif key.split(':')[0] in ('timer','packages','mcsetup','bindings','help','setwall','phones','ring','sendfile','serverinfo','mcstart','mcstop','serverlog','backupfolder','backup','record','replay','saveclip','mango','mcgame','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
+            else:action(key)
+    finally:session.stop()
