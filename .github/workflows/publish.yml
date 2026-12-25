@@ -1,0 +1,46 @@
+name: Publish qCazy Black
+on:
+  push:
+    branches: [release-assets]
+    paths: [publish.tsv]
+permissions:
+  contents: write
+concurrency: qcazy-publish
+jobs:
+  publish:
+    if: github.repository == 'qcazydev/Arch-qCazy-Shell'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Fetch and verify the release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          for n in 1 2 3; do
+            sha256sum --strict -c "qCazy-Black-$n.sha256"
+            unzip -tq "qCazy-Black-$n.zip"
+          done
+      - name: Publish versioned archives, videos and checksums
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          while read -r n commit; do
+            [[ "$n" =~ ^[123]$ && "$commit" =~ ^[a-f0-9]{40}$ ]] || exit 1
+            tag="v$n.0.0"
+            file="qCazy-Black-$n"
+            if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "$tag exists, leaving untouched"
+              continue
+            fi
+            latest=false
+            if [[ "$n" == 3 ]]; then latest=true; fi
+            tail -n +3 "$file.md" > "$RUNNER_TEMP/notes.md"
+            gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$commit" \
+              --title "$(head -n1 "$file.md")" --notes-file "$RUNNER_TEMP/notes.md" \
+              --latest="$latest" "$file.zip" "$file.mp4" "$file.sha256"
+          done < publish.tsv
