@@ -67,7 +67,7 @@ Item {
             Rectangle{x:178;y:27;width:1;height:180;color:"#454545"}
             Column{
                 x:202;y:23;spacing:5
-                Label{text:(desk.h.data.user||"qcazy")+"@"+(desk.h.data.host||"arch");font.bold:true;font.pixelSize:16;width:206}
+                Label{text:desk.h.identity;font.bold:true;font.pixelSize:16;width:206}
                 Rectangle{width:186;height:1;color:"#555"}
                 Item{width:1;height:1}
                 Repeater{

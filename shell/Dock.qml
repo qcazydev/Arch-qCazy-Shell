@@ -12,7 +12,7 @@ Item {
         Row{
             anchors.centerIn:parent;spacing:5
             Repeater{
-                model:["browser","term","chat",dock.h.cfg.steam?"steam":"spotify","code","files","find"]
+                model:["browser","term","shot",dock.h.cfg.steam?"steam":"island","code","files","find"]
                 Item{
                     id:appBtn
                     required property int index
@@ -22,14 +22,14 @@ Item {
                         id:k
                         anchors.centerIn:parent;anchors.verticalCenterOffset:hot?-4:0
                         width:46;height:42;icon:appBtn.index===6?"arch":appBtn.modelData;size:hot?27:22
-                        onHit:dock.h.route(appBtn.modelData)
+                        onHit:dock.h.route(appBtn.modelData==="shot"?"screenshot":appBtn.modelData)
                         
                         Behavior on size{NumberAnimation{duration:160}}
                     }
                     Rectangle{
                         anchors.bottom:parent.top;anchors.bottomMargin:10;anchors.horizontalCenter:parent.horizontalCenter
                         width:title.implicitWidth+20;height:27;color:"#111";radius:10;visible:k.hot
-                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Firefox","Kitty","ChatGPT",dock.h.cfg.steam?"Steam":"Spotify","Код","Файлы","Поиск"][appBtn.index]}
+                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Браузер","Терминал","Снимок",dock.h.cfg.steam?"Steam":"Плеер","Редактор","Файлы","Поиск"][appBtn.index]}
                     }
                 }
             }

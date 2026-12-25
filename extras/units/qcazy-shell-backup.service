@@ -1,0 +1,8 @@
+[Unit]
+Description=qCazy Shell configuration backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python -B %h/.local/share/qcazy-shell/shell/vault.py
+UMask=0077
+Nice=10

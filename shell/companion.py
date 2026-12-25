@@ -7,7 +7,7 @@ HERE=Path(__file__).resolve().parent
 EXTRA=HERE.parent/'extras'
 def game_active(windows):
     return any(isinstance(c,dict) and c.get('mapped',True) and not c.get("hidden")
-               and any(re.match(r'^(steam_app_[0-9]+$|minecraft(?: |$|[.])|gamescope$|gamescope-wayland|net\.minecraft\.client\.main\.main$)',str(c.get(k,'')),re.I)
+               and any(re.match(r'^(steam_app_[0-9]+$|gamescope$|gamescope-wayland$)',str(c.get(k,'')),re.I)
                        for k in ('class','initialClass')) for c in windows)
 def paired(run):
     result=[]
@@ -68,16 +68,11 @@ class Session:
                 self.run("dunstctl","set-paused","false")
                 self.paused=False
     def tools(self):
-        self.emit(**{k:bool(shutil.which(x)) for k,x in dict(recTool="gpu-screen-recorder",displayTool="wdisplays",kdeTool="kdeconnect-cli").items()})
-    def serverinfo(self):
-        try:state=v.service()
-        except (OSError,sp.SubprocessError):state={}
-        ready=state.get("LoadState")=="loaded"
-        activity=state.get("ActiveState")
-        label={"active":"Запущен","activating":"Запуск","deactivating":"Остановка","inactive":"Остановлен","failed":"Сбой"}.get(activity,"Нет данных") if ready else "Не подключён"
+        self.emit(**{k:bool(shutil.which(x)) for k,x in dict(recTool="gpu-screen-recorder",displayTool="wdisplays",kdeTool="kdeconnect-cli",steamTool="steam").items()})
+    def copyinfo(self):
         stamp=v.load(v.STAMP)
-        self.emit(mcReady=ready,mcOn=ready and activity not in ('inactive','failed'),mcText=label,
-                  destination=v.load(v.TARGET).get('path',''),backupText='Последняя копия  ·  '+stamp['time'] if 'time' in stamp else '')
+        self.emit(destination=v.load(v.TARGET).get('path',''),
+                  backupText='Последняя копия  ·  '+stamp['time'] if 'time' in stamp else '')
     def poll(self):
         n=0
         while not self.closed.is_set():
@@ -161,7 +156,7 @@ class Session:
         time.sleep(.28)
         return self.run('kdialog','--getexistingdirectory' if folder else '--getopenfilename',str(v.HOME),timeout=300)
     def extra(self,key):
-        if key in ('timer','packages','mcsetup','bindings'):
+        if key in ('timer','packages','bindings'):
             self.launch('kitty','--hold','-e','bash',str(EXTRA/'setup.sh'),key)
         elif key=='help':self.launch('kitty','-e','less',str(HERE.parent/'README.md'))
         elif key in ('ingame','outgame'):self.game_mode(key=='ingame')
@@ -191,16 +186,10 @@ class Session:
                 args=['--share',file]
             ok=self.run('kdeconnect-cli','--device',ident,*args,timeout=120)
             self.tell("Запрос передан KDE Connect" if ok is not None else "Проверь сопряжение и плагины")
-        elif key=='serverinfo':self.serverinfo()
-        elif key in ('mcstart','mcstop'):
-            with v.exclusive():
-                ok=self.run("systemctl","--user","start" if key=='mcstart' else "stop",v.UNIT,timeout=110)
-            if ok is None:self.tell('Проверь журнал сервера')
-            self.serverinfo()
-        elif key=='serverlog':self.launch('kitty','-e','journalctl','--user','-fu',v.UNIT)
+        elif key=='copyinfo':self.copyinfo()
         elif key=='backupfolder':
             folder=self.dialog(True)
-            if folder:v.write(v.TARGET,v.destination(folder));self.serverinfo()
+            if folder:v.write(v.TARGET,v.destination(folder));self.copyinfo()
         elif key=='backup':
             self.emit(busy=True,backupText='Копирование…')
             try:
@@ -208,15 +197,12 @@ class Session:
                 self.tell("Резервная копия готова")
             except Exception as e:
                 self.tell("Ошибка копии · "+str(e)[:55])
-            finally:self.emit(busy=False);self.serverinfo()
+            finally:self.emit(busy=False);self.copyinfo()
         elif key in ('record','replay','saveclip'):
             if not self.capture and key!='saveclip':time.sleep(.32)
             if not self.closed.is_set():self.record(key)
         elif key=='mango':
             self.copy(b'mangohud %command%');self.tell('Скопировано · mangohud %command%')
-        elif key=='mcgame':
-            cmd=next((x for x in ('prismlauncher','minecraft-launcher') if shutil.which(x)),'prismlauncher')
-            self.launch(cmd)
         elif key=='notices':self.emit(events=events(self.run("dunstctl","history")))
         elif key=='clip':
             if not self.cfg['history']:self.tell('Включи историю в «Инструментах»');return

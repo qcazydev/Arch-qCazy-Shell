@@ -1,8 +1,0 @@
-[Unit]
-Description=qCazy local project backup
-
-[Service]
-Type=oneshot
-ExecStart=/usr/bin/python -B %h/.local/share/qcazy-black-3/shell/vault.py
-UMask=0077
-Nice=10

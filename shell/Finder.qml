@@ -3,8 +3,16 @@ Card{
     id:find
     required property Hub h
     width:570;height:438;color:"#fa090909"
-    property var commands:["Настройки qCazy","Серверы","Android","Игры и запись","Уведомления","Инструменты","Управление","Режим фокуса","Ночной режим","Снимок экрана","Файлы","Терминал","ChatGPT","Заблокировать","Minecraft Hosting","BotHost","HostiMan","Проекты","Codex CLI","Вернуть рабочий стол","Режим «Музыка»","Режим «Игра»","Выдвижной терминал"]
-    property var actions:["settings","servers","phone","games","events","tools","drawer","focus","night","screenshot","files","term","chat","lock","minecraft","bots","hostiman","project","codex","home","musicmode","gaming","scratch"]
+    readonly property var actions: [
+        ["Настройки qCazy Shell","settings"], ["Виджеты и док","parts"],
+        ["Телефон","phone"], ["Игры и запись","games"], ["Копии настроек","copies"],
+        ["Уведомления","events"], ["Инструменты","tools"], ["Управление","drawer"],
+        ["Режим фокуса","focus"], ["Ночной режим","night"], ["Снимок экрана","screenshot"],
+        ["Файлы","files"], ["Терминал","term"], ["Заблокировать","lock"],
+        ["Браузер","browser"], ["Редактор","code"], ["Плеер","island"],
+        ["Вернуть рабочий стол","home"], ["Режим «Музыка»","musicmode"],
+        ["Режим «Игра»","gaming"], ["Выдвижной терминал","scratch"]
+    ]
     property var matches:{
         const s=query.text.trim().toLowerCase()
         const m=s.match(/^(-?\d{1,12}(?:[.,]\d{1,8})?)\s*([+\-*/])\s*(-?\d{1,12}(?:[.,]\d{1,8})?)$/)
@@ -14,7 +22,7 @@ Card{
             return [{label:"= "+(isFinite(result)?Number(result.toPrecision(12)):"Деление на ноль"),key:"answer"}]
         }
         let rows=h.apps.filter(a=>a.name.toLowerCase().includes(s)).map(a=>({label:a.name,app:a}))
-        let ops=commands.map((n,i)=>({label:n,key:actions[i]})).filter(r=>r.label.toLowerCase().includes(s))
+        let ops=actions.map(row=>({label:row[0],key:row[1]})).filter(r=>r.label.toLowerCase().includes(s))
         return s?rows.concat(ops):ops.concat(rows)
     }
     function choose(i){

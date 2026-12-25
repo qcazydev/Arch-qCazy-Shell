@@ -29,6 +29,7 @@ Item {
     property int ws:1
     property int windows:0
     property date now: new Date()
+    readonly property string identity: data.user && data.host ? data.user+"@"+data.host : "Рабочий стол"
     property string headline: data.title || "Музыка"
     property string subtitle: data.artist || data.player || "Запусти плеер"
     property var apps: []
@@ -49,11 +50,19 @@ Item {
     function openPage(i){
         dismiss();page=i;panel=true
         if(i===3)command("phones")
-        if(i===4)command("serverinfo")
+        if(i===4)command("copyinfo")
         if(i===6)command("notices")
     }
     function route(key) {
-        const pages=["settings","parts","games","phone","servers","tools","events"]
+        const pages=["settings","parts","games","phone","copies","tools","events"]
+        if(key==="browser" || key==="code"){
+            const id=key==="browser"?data.defaultBrowser:data.defaultEditor
+            const app=id && apps.find(a=>a.id===id || a.id===id+".desktop")
+            dismiss()
+            if(app)app.execute()
+            else command(key)
+            return
+        }
         if(key==="nextdevice"){let p=data.phones||[];if(p.length)phoneId=p[(p.findIndex(x=>x.id===selected.id)+1)%p.length].id;return}
         if(pages.includes(key)){
             const target=pages.indexOf(key)
@@ -70,7 +79,7 @@ Item {
         else if(key==="night")setMode(mode==="Ночь"?"Домой":"Ночь")
         else if(key==="close")dismiss()
         else {
-            if(["lock","wifi","bluetooth","sound","screenshot","ocr","clip","record","tasks","project","kde","setwall","sendfile","backupfolder","display","translator","mcsetup","serverlog","minecraft","bots","hostiman","browser","steam","mcgame","help","bindings","timer","packages"].includes(key) || key.startsWith("sendfile:"))dismiss()
+            if(["lock","wifi","bluetooth","sound","screenshot","ocr","clip","record","tasks","kde","setwall","sendfile","backupfolder","display","translator","browser","steam","help","bindings","timer","packages"].includes(key) || key.startsWith("sendfile:"))dismiss()
             command(key)
         }
     }
@@ -84,7 +93,7 @@ Item {
         backMode=""
         dismiss()
         switchMode(m)
-        if(m==="Код")command("coding")
+        if(m==="Код"){route("term");route("code");route("browser")}
     }
     function autoMode(){
         const active=cfg.autoGame && !!data.gameOn

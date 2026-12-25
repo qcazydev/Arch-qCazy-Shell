@@ -11,7 +11,7 @@ Card {
         source:p.h.data.art || p.h.wall
         horizontalAlignment: Image.AlignRight
         asynchronous:true
-        MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:p.h.route("spotify")}
+        MouseArea{anchors.fill:parent;cursorShape:Qt.PointingHandCursor;onClicked:p.h.route("play-pause")}
     }
     Item {
         x:p.artSize+37;y:17;width:p.width-x-18;height:p.artSize

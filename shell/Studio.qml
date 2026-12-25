@@ -4,16 +4,13 @@ Card {
     id:s
     required property Hub h
     width:876;height:580;radius:24;color:"#fc101012";border.color:"#525255"
-    readonly property var names:["Оформление","Виджеты и док","Игры и запись","Телефон","Серверы","Инструменты","Уведомления"]
-    readonly property var icons:["wall","panels","games","phone","servers","tune","bell"]
+    readonly property var names:["Оформление","Виджеты и док","Игры и запись","Телефон","Копии настроек","Инструменты","Уведомления"]
+    readonly property var icons:["wall","panels","games","phone","copies","tune","bell"]
     readonly property int page:h.page
     readonly property var d:h.data
     readonly property color ink:h.accent
-    property string pending:""
-    onPageChanged:{pending="";appear.restart()}
+    onPageChanged:appear.restart()
     Keys.onEscapePressed:h.dismiss()
-    Timer{id:cancel;interval:4000;onTriggered:s.pending=""}
-    function ask(k){if(pending===k){pending="";h.route(k)}else{pending=k;cancel.restart()}}
     MouseArea{anchors.fill:parent;onClicked:s.forceActiveFocus()}
     component Hint: Label {font.pixelSize:13;color:"#a6a6af"}
     component Head: Label {font.pixelSize:15;font.weight:Font.DemiBold}
@@ -78,7 +75,6 @@ Card {
         property string note:""
         property string button:""
         property string action:""
-        property bool confirm:false
         property bool allowed:true
         width:592;height:61
         Label{y:note?6:0;height:note?24:parent.height;text:ln.title;width:415}
@@ -86,16 +82,15 @@ Card {
         Btn{
             width:158;anchors.right:parent.right;anchors.verticalCenter:parent.verticalCenter
             enabled:ln.allowed;opacity:enabled?1:.48
-            label:ln.confirm && s.pending===ln.action?"Подтвердить":ln.button
-            lit:ln.confirm && s.pending===ln.action
-            onHit:ln.confirm?s.ask(ln.action):s.h.route(ln.action)
+            label:ln.button
+            onHit:s.h.route(ln.action)
         }
     }
 
     Rectangle{x:209;y:1;width:1;height:parent.height-2;color:"#303033"}
     Glyph{x:25;y:25;width:29;height:29;icon:"arch";ink:s.ink}
     Head{x:66;y:23;text:"qCazy";font.pixelSize:21;font.bold:true}
-    Hint{x:66;y:53;text:"B L A C K    /    3 . 0";font.pixelSize:10}
+    Hint{x:66;y:53;text:"S H E L L    /    1 . 0 . 0";font.pixelSize:10}
     Column{x:13;y:102;spacing:6
         Repeater{model:s.names
             Rectangle{
@@ -111,7 +106,7 @@ Card {
         }
     }
     Rectangle{x:22;y:488;width:163;height:1;color:"#333336"}
-    Label{x:24;y:507;width:162;text:(s.d.user||"qcazy")+"@"+(s.d.host||"arch");font.weight:Font.DemiBold}
+    Label{x:24;y:507;width:162;text:s.h.identity;font.weight:Font.DemiBold}
     Hint{x:24;y:533;text:"Hyprland   ·   "+(s.d.hz||"—");font.pixelSize:12}
     Label{x:246;y:27;text:s.names[s.page];font.pixelSize:26;font.weight:Font.DemiBold}
     Hint{x:593;y:39;width:180;horizontalAlignment:Text.AlignRight;text:s.h.saveText}
@@ -174,7 +169,7 @@ Card {
             Toggle{title:"Плеер и спектр звука";field:"player"}
             Rule{}
             Toggle{title:"Оставлять док на экране";field:"pin";note:"Игра, фокус и дзен по-прежнему скрывают док."}
-            Toggle{title:"Показывать Steam вместо Spotify";field:"steam"}
+            Toggle{title:"Показывать Steam вместо плеера";field:"steam"}
             Rule{}
             Line{title:"Монитор";note:"Режимы и частота обновления в wdisplays";button:s.d.displayTool?"Настроить":"Нет wdisplays";action:"display";allowed:!!s.d.displayTool}
             Line{title:"Клавиши и автозапуск";note:"Подключение с копией текущего конфига";button:"Управление";action:"bindings"}
@@ -182,12 +177,11 @@ Card {
         Column{
             visible:s.page===2
             Section{text:"ВО ВРЕМЯ ИГРЫ"}
-            Toggle{title:"Включать игровой режим автоматически";note:"По окнам Steam с ID игры, Minecraft и Gamescope";field:"autoGame"}
+            Toggle{title:"Включать игровой режим автоматически";note:"По окнам игр Steam и Gamescope";field:"autoGame"}
             Toggle{title:"Приостанавливать уведомления Dunst";note:"После игры возвращается прежний режим.";field:"quietGame"}
             Row{height:57;spacing:8
-                Btn{label:s.h.mode==="Игра"?"Вернуть стол":"Игровой режим";width:192;lit:s.h.mode==="Игра";onHit:s.h.route("gaming")}
-                Btn{label:"Steam";width:192;onHit:s.h.route("steam")}
-                Btn{label:"Minecraft";width:192;onHit:s.h.route("mcgame")}
+                Btn{label:s.h.mode==="Игра"?"Вернуть стол":"Игровой режим";width:292;lit:s.h.mode==="Игра";onHit:s.h.route("gaming")}
+                Btn{label:s.d.steamTool?"Открыть Steam":"Steam не установлен";width:292;enabled:!!s.d.steamTool;opacity:enabled?1:.5;onHit:s.h.route("steam")}
             }
             Rule{}
             Item{height:15;width:1}
@@ -228,27 +222,21 @@ Card {
         }
         Column{
             visible:s.page===4
-            Section{text:"МОИ ХОСТИНГИ"}
-            Row{height:57;spacing:8
-                Repeater{model:["Minecraft Hosting","BotHost","HostiMan"]
-                    Btn{required property int index;required property string modelData;width:192;label:modelData+"  ↗";onHit:s.h.route(["minecraft","bots","hostiman"][index])}
-                }
+            Section{text:"ЛОКАЛЬНЫЕ КОПИИ"}
+            Rectangle{width:592;height:110;radius:16;color:"#1c1c20"
+                Glyph{x:22;y:31;width:46;height:46;icon:"copies";ink:s.ink}
+                Head{x:87;y:23;text:"Hyprland и qCazy Shell";font.pixelSize:20}
+                Hint{x:87;y:61;text:"Настройки рабочего стола и выбранный фон"}
             }
+            Item{height:13;width:1}
+            Line{title:s.d.destination||"Папка не выбрана";note:"Выбери личную папку, например на внешнем диске.";button:"Выбрать папку";action:"backupfolder"}
             Rule{}
-            Item{height:11;width:1}
-            Section{text:"ЛОКАЛЬНЫЙ MINECRAFT"}
-            Line{title:"Minecraft   ·   "+(s.d.mcText||"Проверяю…");note:"~/Minecraft/server   ·   server.jar";button:"Подключить";action:"mcsetup"}
-            Row{height:55;spacing:8
-                Btn{label:"Запустить";width:192;enabled:!!s.d.mcReady&&!s.d.mcOn;opacity:enabled?1:.4;onHit:s.h.command("mcstart")}
-                Btn{label:s.pending==="mcstop"?"Подтвердить":"Остановить";width:192;enabled:!!s.d.mcOn;opacity:enabled?1:.4;onHit:s.ask("mcstop")}
-                Btn{label:"Журнал";width:192;onHit:s.h.route("serverlog")}
-            }
+            Line{title:"Архив настроек";note:s.d.backupText||"Копии ещё не создавались";button:s.d.busy?"Копирование…":"Создать копию";action:"backup";allowed:!!s.d.destination && !s.d.busy}
             Rule{}
-            Item{height:12;width:1}
-            Section{text:"РЕЗЕРВНЫЕ КОПИИ"}
-            Line{title:s.d.destination||"Папка не выбрана";note:"Выбери папку на втором диске или флешке.";button:"Выбрать папку";action:"backupfolder"}
-            Line{title:"Сервер, проекты и настройки";note:s.d.backupText||"Перед копированием останови сервер.";button:"Создать копию";action:"backup";allowed:!!s.d.destination && !s.d.mcOn && !s.d.busy}
-            Line{title:"Ежедневное копирование";note:"Только при доступном диске и остановленном сервере";button:"Расписание";action:"timer"}
+            Line{title:"Ежедневное копирование";note:"В 04:00 по местному времени, если диск доступен";button:"Расписание";action:"timer"}
+            Item{height:20;width:1}
+            Hint{height:24;text:"Архив без шифрования может содержать личные данные."}
+            Hint{height:24;text:"Для восстановления распакуй его в отдельную папку и проверь файлы."}
         }
         Column{
             visible:s.page===5
@@ -269,7 +257,7 @@ Card {
             Rule{}
             Item{width:1;height:15}
             Section{text:"НЕДАВНИЕ УВЕДОМЛЕНИЯ"}
-            ListView{width:592;height:2.0;clip:true;model:s.d.events||[]
+            ListView{width:592;height:255;clip:true;model:s.d.events||[]
                 delegate:Item{required property var modelData;width:590;height:54
                     Head{text:parent.modelData.app;width:555}
                     Hint{y:25;text:parent.modelData.text;width:555}
@@ -279,6 +267,6 @@ Card {
             Line{title:"История";note:"Показаны только заголовки последних 30 сообщений";button:"Обновить";action:"notices"}
         }
     }
-    Hint{x:246;y:549;width:530;text:s.h.notice||["Настройки применяются сразу","Авто размещает карточки напротив персонажа","Режим меняет только рабочий стол. Игры остаются открыты.","Доступ только после сопряжения","Существующие копии не перезаписываются","Win + A    ·    Центр управления","Win + N    ·    История событий"][s.page]}
+    Hint{x:246;y:549;width:530;text:s.h.notice||["Настройки применяются сразу","Авто размещает карточки напротив персонажа","Режим меняет только рабочий стол. Игры остаются открыты.","Доступ только после сопряжения","Архивы хранятся локально. Старые копии остаются на диске.","Win + A    ·    Центр управления","Win + N    ·    История событий"][s.page]}
     Hint{x:801;y:549;text:"ESC";font.pixelSize:11;font.letterSpacing:1.1}
 }

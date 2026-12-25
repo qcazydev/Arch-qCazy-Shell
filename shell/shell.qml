@@ -27,7 +27,7 @@ ShellRoot {
     }
     IpcHandler{
         target:"qcazy"
-        function ping():string{return "qcazy-3"}
+        function ping():string{return "qcazy-shell-1.0.0"}
         function toggle(what:string):void {stateHub.route(what)}
         function notify(app:string):void {if(!stateHub.data.dnd)stateHub.flash("Уведомление · "+app.slice(0,40))}
         function stop():void {Qt.quit()}

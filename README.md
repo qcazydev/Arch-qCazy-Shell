@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell · Black 3.0 — Arch Linux, Hyprland, Quickshell">
+  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell 1.0.0 — Arch Linux, Hyprland, Quickshell">
 </p>
 
 <p align="center">
@@ -8,16 +8,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.zip"><strong>↓ Скачать Black 3.0</strong></a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.zip"><strong>↓ Скачать 1.0.0</strong></a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.mp4">Видео · 25 с</a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.mp4">Видео · 25 с</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
   <a href="docs/guide.md">Руководство</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases">Все версии</a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.0.0">Релиз 1.0.0</a>
 </p>
 
-<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v3.0.0"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, переключение режимов и открытие настроек qCazy Shell"></a>
+<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.0.0"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, игровой режим и настройки qCazy Shell"></a>
 
 <p align="center"><sub>Демонстрация интерфейса с тестовыми данными. Для просмотра без анимации открой скриншоты ниже.</sub></p>
 
@@ -35,11 +35,11 @@
 
 ## Быстрый запуск
 
-Нужны установленный **Arch Linux**, сеанс **Hyprland** с PipeWire, один монитор и интернет. Сначала останови предыдущую версию. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.zip) и открой терминал в папке загрузки.
+Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.zip) и открой терминал в папке загрузки.
 
 ```bash
-bsdtar -xf qCazy-Black-3.zip
-cd qCazy-Black-3
+bsdtar -xf qCazy-Shell-1.0.0.zip
+cd qCazy-Shell-1.0.0
 bash install.sh
 ```
 
@@ -49,16 +49,16 @@ bash install.sh
 Нажми правой кнопкой на обоях для быстрого управления, на часы для плеера или на значок Arch для поиска. Чтобы остановить пробный запуск, выполни
 
 ```bash
-bash ~/.local/share/qcazy-black-3/control stop
+bash ~/.local/share/qcazy-shell/control stop
 ```
 
 <details>
-<summary><strong>Как проверить архив</strong></summary>
+<summary><strong>Проверка архива перед распаковкой</strong></summary>
 
-Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.sha256) в папку с ZIP. Перед распаковкой выполни
+Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.sha256) в папку с ZIP. Перед распаковкой выполни
 
 ```bash
-grep '  qCazy-Black-3.zip$' qCazy-Black-3.sha256 | sha256sum --check -
+grep '  qCazy-Shell-1.0.0.zip$' qCazy-Shell-1.0.0.sha256 | sha256sum --check -
 ```
 
 Если проверка завершилась ошибкой, скачай архив и контрольные суммы заново из одного выпуска.
@@ -71,16 +71,16 @@ grep '  qCazy-Black-3.zip$' qCazy-Black-3.sha256 | sha256sum --check -
 Проверь графику, звук и раскладку. В «Виджеты и док» → «Клавиши и автозапуск» можно выбрать профиль. Для стандартного профиля из терминала выполни
 
 ```bash
-bash ~/.local/share/qcazy-black-3/control enable
+bash ~/.local/share/qcazy-shell/control enable
 ```
 
-Сценарий сохраняет копию конфигурации в `~/.local/state/qcazy-black-3/`. Если захочешь убрать добавленный блок и остановить панель, выполни
+Сценарий сохраняет копию конфигурации в `~/.local/state/qcazy-shell/`. Если захочешь убрать добавленный блок и остановить панель, выполни
 
 ```bash
-bash ~/.local/share/qcazy-black-3/control disable
+bash ~/.local/share/qcazy-shell/control disable
 ```
 
-Команда сохраняет пакеты и пользовательские данные. Таймер резервных копий и сервер управляются отдельно. Подробности есть в [руководстве](docs/guide.md).
+Команда сохраняет пакеты и пользовательские данные. Расписание резервных копий отключается отдельно. Подробности есть в [руководстве](docs/guide.md).
 
 </details>
 
@@ -93,10 +93,14 @@ bash ~/.local/share/qcazy-black-3/control disable
       <b>Музыка</b><br>Управление плеером через MPRIS и живой спектр CAVA.<br><br>
       <b>Игры</b><br>Скрытие панелей, запись экрана и буфер последних 30 секунд.<br><br>
       <b>Телефон</b><br>Заряд, поиск устройства и отправка файлов через KDE Connect.<br><br>
-      <b>Серверы</b><br>Запуск локального Minecraft, журнал и копирование миров по расписанию.
+      <b>Копии настроек</b><br>Сохраняй настройки qCazy Shell и Hyprland в выбранной папке.
     </td>
   </tr>
 </table>
+
+В доке есть браузер, терминал, снимок области, плеер, редактор, файловый менеджер и поиск. Оболочка учитывает системный выбор приложений. В поиске также работает калькулятор.
+
+В быстром меню доступны семь режимов. «Фокус» скрывает док, «Код» открывает терминал, редактор и браузер, а «Дзен» оставляет только фон. «Домой» возвращает обычный рабочий стол.
 
 Дополнительные приложения устанавливаются по выбору в разделе «Инструменты». Для работы с Android нужно сопряжение. Захват экрана, история буфера и резервное копирование включаются отдельно.
 
@@ -105,20 +109,12 @@ bash ~/.local/share/qcazy-black-3/control disable
 | <kbd>Win</kbd> + <kbd>F2</kbd> | Настройки | <kbd>Win</kbd> + <kbd>A</kbd> | Управление |
 | <kbd>Win</kbd> + <kbd>Space</kbd> | Поиск | <kbd>Win</kbd> + <kbd>I</kbd> | Плеер |
 | <kbd>Win</kbd> + <kbd>Z</kbd> | Фокус | <kbd>Win</kbd> + <kbd>F8</kbd> | Игровой режим |
-| <kbd>Win</kbd> + <kbd>S</kbd> | Серверы | <kbd>Win</kbd> + <kbd>N</kbd> | Уведомления |
+| <kbd>Win</kbd> + <kbd>Enter</kbd> | Терминал | <kbd>Win</kbd> + <kbd>N</kbd> | Уведомления |
 
 Сочетания действуют после подключения стандартного профиля. Занятые сочетания могут быть пропущены.
-
-## Выпуски
-
-| Версия | Особенности | Скачать |
-| --- | --- | --- |
-| **[3.0 · Studio](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v3.0.0)** | Панель настроек, три фона, Android и игры | [ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.zip) · [Видео](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v3.0.0/qCazy-Black-3.mp4) |
-| [2.0 · Modes](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v2.0.0) | Семь режимов, поиск и расширенное управление | [ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v2.0.0/qCazy-Black-2.zip) · [Видео](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v2.0.0/qCazy-Black-2.mp4) |
-| [1.0 · Classic](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.0.0) | Реконструкция первого макета на общем коде 2.0 | [ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Black-1.zip) · [Концепт](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Black-1.mp4) |
 
 Компоненты интерфейса и сценарии отката проверены в тестовой среде. На реальном ПК совместимость зависит от версий Hyprland, Quickshell, портала захвата и видеодрайверов.
 
 ---
 
-<p align="center"><sub><a href="https://github.com/qcazydev">qCazy</a> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>
+<p align="center"><sub><b>qCazy Shell &nbsp; 1.0.0</b> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>

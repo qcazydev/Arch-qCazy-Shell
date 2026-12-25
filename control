@@ -2,10 +2,10 @@
 set -e
 cd -- "$(dirname -- "$0")"
 base="$PWD"
-state="$HOME/.local/state/qcazy-black-3"
+state="$HOME/.local/state/qcazy-shell"
 mkdir -p "$state"
 ipc(){ timeout 3 qs -p "$base/shell/shell.qml" ipc call qcazy "$@"; }
-live(){ ipc ping 2>/dev/null | grep -q 'qcazy-3'; }
+live(){ ipc ping 2>/dev/null | grep -q 'qcazy-shell-1.0.0'; }
 start(){
     if live; then return; fi
     if [[ -z "$WAYLAND_DISPLAY" || -z "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
@@ -16,7 +16,7 @@ start(){
     pid=$!
     for i in {1..30}; do
         sleep .3
-        if live; then echo 'qCazy Black запущен.'; return; fi
+        if live; then echo 'qCazy Shell запущена.'; return; fi
         kill -0 "$pid" 2>/dev/null || break
     done
     echo "Проверь журнал $state/shell.log"
@@ -31,8 +31,8 @@ case "$1" in
     stop) stop;;
     restart) stop; sleep 1; start;;
     term) exec kitty --config "$base/shell/kitty.conf";;
-    find|focus|drawer|island|home|zen|close|night|settings|parts|games|phone|servers|events|tools|record|saveclip|replay|clip|tasks|scratch|translator|ocr|gaming|screenshot) ipc toggle "$1";;
+    find|focus|drawer|island|home|zen|close|night|settings|parts|games|phone|copies|events|tools|record|saveclip|replay|clip|tasks|scratch|translator|ocr|gaming|screenshot) ipc toggle "$1";;
     enable) start; python extras/manage.py enable "${2:-classic}" "${3:-keep}";;
     disable) python extras/manage.py disable; stop;;
-    *) echo 'start / status / enable / disable / restart / stop / home / drawer / find / settings / phone / games / servers'; exit 2;;
+    *) echo 'start / status / enable / disable / restart / stop / home / drawer / find / settings / phone / games / copies'; exit 2;;
 esac

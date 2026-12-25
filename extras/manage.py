@@ -14,7 +14,7 @@ def atomic(path,data):
     shutil.copymode(path,out.name)
     os.replace(out.name,path)
 def backup(path):
-    dest=Path.home()/'.local/state/qcazy-black-3'/str(time.time_ns())
+    dest=Path.home()/'.local/state/qcazy-shell'/str(time.time_ns())
     dest.mkdir(parents=True,mode=0o700)
     shutil.copy2(path,dest/path.name)
     print("Копия:",dest/path.name)
@@ -26,7 +26,7 @@ def ctl(cmd):
 BINDINGS=[
     ("SUPER","A","drawer"),("SUPER","Z","focus"),("SUPER SHIFT","Z","zen"),
     ("SUPER","space","find"),("SUPER","I","island"),("SUPER","Return","term"),
-    ("SUPER","S","servers"),("SUPER","N","events"),("SUPER","V","clip"),
+    ("SUPER","N","events"),("SUPER","V","clip"),
     ("SUPER","T","ocr"),("SUPER","G","translator"),("SUPER","F2","settings"),
     ("SUPER","Q","scratch"),("CTRL SHIFT","Escape","tasks"),("SUPER SHIFT","R","record"),
     ("SUPER SHIFT","F10","saveclip"),("SUPER SHIFT","F9","replay"),("SUPER","F8","gaming")]
@@ -53,7 +53,7 @@ def fragment(suffix,preset,layout):
             if lua:
                 seq=" + ".join(mods.split()+[key])
                 content+=f'    hl.bind("{seq}",hl.dsp.exec_cmd(prefix.."{action}"))\n'
-            else:content+=f"bind = {mods}, {key}, exec, bash ~/.local/share/qcazy-black-3/control {action}\n"
+            else:content+=f"bind = {mods}, {key}, exec, bash ~/.local/share/qcazy-shell/control {action}\n"
     return (content+("end\n--" if lua else "#")+" QC-BLACK END\n").encode()
 def enable(preset="classic",layout="keep"):
     if preset not in ("classic","none","alt") or layout not in ("keep","ru"):stop("Неизвестный профиль")
@@ -94,7 +94,7 @@ def disable():
     a=b'\n'+marker+b' QC-BLACK BEGIN\n'
     b=marker+b' QC-BLACK END\n'
     if old.count(a)!=1 or old.count(b)!=1 or old.index(a)>old.index(b):
-        stop('Границы блока изменены. Проверь конфиг вручную. Копии в ~/.local/state/qcazy-black-3.')
+        stop('Границы блока изменены. Проверь конфиг вручную. Копии в ~/.local/state/qcazy-shell.')
     backup(path)
     atomic(path,old[:old.index(a)]+old[old.index(b)+len(b):])
     saved.unlink()

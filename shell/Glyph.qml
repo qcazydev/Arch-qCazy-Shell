@@ -20,7 +20,7 @@ Canvas {
         case "panels":c.strokeRect(2,4,20,16);line([9,4,9,20]);line([9,12,22,12]);break
         case "games":c.beginPath();c.moveTo(6,6);c.bezierCurveTo(2,6,-1,22,4,19);c.lineTo(9,15);c.lineTo(15,15);c.bezierCurveTo(26,27,22,6,18,6);c.closePath();c.stroke();line([5,11,9,11]);line([7,9,7,13]);circle(15,12,1,true);circle(18,10,1,true);break
         case "phone":c.strokeRect(5,2,14,20);line([10,19,14,19]);break
-        case "servers":for(let yy of [3,14]){c.strokeRect(2,yy,20,7);circle(6,yy+3.5,1,true);line([14,yy+3.5,18,yy+3.5])}break
+        case "copies":line([3,5,21,5,21,9,3,9,3,5]);line([5,9,5,20,19,20,19,9]);line([10,13,14,13]);break
         case "bell":line([3,18,6,14,6,9]);arc(12,9,6,Math.PI,2*Math.PI);line([18,9,18,14,21,18,3,18]);line([10,21,14,21]);break
         case "steam":circle(16,8,5);circle(16,8,2);circle(7,17,3);line([1,13,7,17]);line([7,14,11,8]);line([10,17,16,13]);break
         case "check":line([4,12,9,17,20,6]);break
@@ -29,8 +29,7 @@ Canvas {
         case "term":line([3,5,10,12,3,19]);line([12,19,21,19]);break
         case "browser":circle(12,12,10);line([2,12,22,12]);c.beginPath();c.moveTo(12,2);c.bezierCurveTo(5,6,5,18,12,22);c.bezierCurveTo(19,18,19,6,12,2);c.stroke();break
         case "code":line([8,6,2,12,8,18]);line([16,6,22,12,16,18]);line([14,3,10,21]);break
-        case "chat":line([12,1,15,9,23,12,15,15,12,23,9,15,1,12,9,9],true);break
-        case "spotify":circle(12,12,10);for(var k=0;k<3;k++){c.beginPath();c.moveTo(6+k,8+k*3.4);c.quadraticCurveTo(12,6+k*3.4,18-k,9+k*3.4);c.stroke()}break
+        case "island":line([9,17,9,5,20,3,20,15]);line([9,9,20,7]);circle(6,17,3,true);circle(17,15,3,true);break
         case "wifi":for(var j=0;j<3;j++)arc(12,19,5+5*j,-2.36,-.78);circle(12,19,1.3,true);break
         case "bt":line([5,6,18,17,11,22,11,2,18,7,5,18]);break
         case "volume":case "mute":line([2,9,6,9,11,5,11,19,6,15,2,15,2,9]);if(icon==="volume"){arc(12,12,5,-.8,.8);arc(12,12,9,-.85,.85)}else{line([16,10,21,15]);line([16,15,21,10])}break

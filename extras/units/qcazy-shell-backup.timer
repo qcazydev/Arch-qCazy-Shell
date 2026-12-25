@@ -1,5 +1,5 @@
 [Unit]
-Description=qCazy daily local backup
+Description=qCazy Shell daily configuration backup
 
 [Timer]
 OnCalendar=*-*-* 04:00:00

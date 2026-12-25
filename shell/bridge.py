@@ -51,11 +51,15 @@ def system():
         hz=str(round(monitors[0]['refreshRate']))+' Hz'
     except (ValueError, KeyError, IndexError, TypeError):
         pass
-    return dict(cpu=cpu,gpu=gpu.replace('NVIDIA GeForce ',''),hz=hz,host=os.uname().nodename,user=getpass.getuser())
+    browser=(run("xdg-settings","get","default-web-browser") or "").removesuffix(".desktop")
+    editor=(run("xdg-mime","query","default","text/plain") or "").removesuffix(".desktop")
+    return dict(defaultBrowser=browser,defaultEditor=editor,cpu=cpu,gpu=gpu.replace('NVIDIA GeForce ',''),hz=hz,host=os.uname().nodename,user=getpass.getuser())
 
 def metrics():
     last=None
-    temps=[p.parent/'temp1_input' for p in Path('/sys/class/hwmon').glob('*/name') if read(p)=='k10temp']
+    temps=[p.parent/'temp1_input' for p in Path('/sys/class/hwmon').glob('*/name') if read(p) in ('k10temp','coretemp','zenpower')]
+    nvidia=bool(shutil.which('nvidia-smi'))
+    amd=next((p.parent for p in Path('/sys/class/hwmon').glob('*/name') if read(p)=='amdgpu'),None)
     while True:
         ticks=list(map(int,read('/proc/stat').splitlines()[0].split()[1:9]))
         now=sum(ticks),ticks[3]+ticks[4]
@@ -64,8 +68,11 @@ def metrics():
         mem={k:int(v) for k,v in re.findall(r'(\w+):\s+(\d+)',read('/proc/meminfo'))}
         total=mem.get('MemTotal',1)
         ram=round((total-mem.get('MemAvailable',0))/1048576,1)
-        gpu=run('nvidia-smi','--query-gpu=temperature.gpu,utilization.gpu','--format=csv,noheader,nounits') or ''
+        gpu=run('nvidia-smi','--query-gpu=temperature.gpu,utilization.gpu','--format=csv,noheader,nounits') if nvidia else ''
         g=gpu.splitlines()[0].split(',') if gpu else []
+        if not g and amd:
+            temp=read(amd/'temp1_input')
+            g=[str(round(int(temp)/1000)) if temp.isdigit() else '', read(amd/'device/gpu_busy_percent')]
         tmp=read(temps[0]) if temps else ''
         emit(cpuUse=pct,cpuTemp=str(round(int(tmp)/1000))+'°' if tmp.isdigit() else '',
              gpuTemp=g[0].strip()+'°' if g and g[0].strip().isdigit() else '',
@@ -128,18 +135,7 @@ def action(s):
     elif s=='sound':launch('pavucontrol')
     elif s=='dnd':
         if run('dunstctl','set-paused','toggle') is None:emit(message='Запусти dunst для уведомлений')
-    elif s in ('minecraft','bots','hostiman'):
-        launch('firefox',dict(minecraft='https://minecraft-hosting.net/',bots='https://bothost.ru/',hostiman='https://my.hostiman.ru/')[s])
-    elif s=='project':
-        path=Path.home()/'Projects'
-        launch('dolphin',str(path if path.is_dir() else Path.home()))
-    elif s=='codex':
-        if shutil.which('codex'):
-            path=Path.home()/'Projects'
-            if path.is_dir():launch('kitty','--directory',str(path),'-e','codex')
-            else:emit(message='Создай папку ~/Projects для Codex')
-        else:emit(message='Codex CLI не установлен')
-    elif s=='files':launch('dolphin')
+    elif s=='files':launch('xdg-open',str(Path.home()))
     elif s=='scratch':
         try:
             clients=json.loads(run('hyprctl','-j','clients') or '[]')
@@ -150,17 +146,15 @@ def action(s):
             elif not exists:launch('kitty','--class','qcazy-terminal','--config',str(ROOT/'kitty.conf'))
         except (ValueError,TypeError,AttributeError):action('term')
     elif s=='term':launch('kitty','--config',str(ROOT/'kitty.conf'))
-    elif s=='browser':launch('firefox')
-    elif s=='spotify':
-        if shutil.which('spotify'):launch('spotify')
-        else:launch('firefox','https://open.spotify.com/')
-    elif s=='chat':launch('firefox','https://chatgpt.com/')
+    elif s=='browser':
+        browser=next((x for x in ('firefox','chromium','brave','google-chrome','vivaldi') if shutil.which(x)),None)
+        if browser:launch(browser)
+        else:emit(message="Выбери браузер в меню приложений")
     elif s=='code':
-        if shutil.which('code'):launch('code')
+        editor=next((x for x in ('code','kate','gedit','gnome-text-editor','mousepad') if shutil.which(x)),None)
+        if editor:launch(editor)
         else:launch('kitty','-e','nano')
     elif s=='lock':launch('hyprlock','-c',str(ROOT/'hyprlock.conf'))
-    elif s=='coding':
-        action('term'); action('code'); action('browser')
     elif s=='screenshot':
         time.sleep(.24)
         region=run('slurp',timeout=60)
@@ -193,6 +187,6 @@ if __name__=='__main__':
                 except (TypeError,ValueError):pass
             elif key in ('ingame','outgame'):session.safe(key)
             elif key=='screenshot':th.Thread(target=action,args=(key,),daemon=True).start()
-            elif key.split(':')[0] in ('timer','packages','mcsetup','bindings','help','setwall','phones','ring','sendfile','serverinfo','mcstart','mcstop','serverlog','backupfolder','backup','record','replay','saveclip','mango','mcgame','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
+            elif key.split(':')[0] in ('timer','packages','bindings','help','setwall','phones','ring','sendfile','copyinfo','backupfolder','backup','record','replay','saveclip','mango','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
             else:action(key)
     finally:session.stop()
