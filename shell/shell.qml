@@ -27,7 +27,7 @@ ShellRoot {
     }
     IpcHandler{
         target:"qcazy"
-        function ping():string{return "qcazy-1"}
+        function ping():string{return "qcazy-2"}
         function toggle(what:string):void {stateHub.route(what)}
         function notify(app:string):void {if(!stateHub.data.dnd)stateHub.flash("Уведомление · "+app.slice(0,40))}
         function stop():void {Qt.quit()}
@@ -52,9 +52,9 @@ ShellRoot {
     PanelWindow{
         anchors.bottom:true
         visible:!stateHub.quiet && stateHub.mode!=="Фокус"
-        implicitHeight:96;implicitWidth:345
+        implicitHeight:96;implicitWidth:398
         exclusionMode:ExclusionMode.Ignore
-        mask:Region{x:0;y:Math.round((1-dock.reveal)*91);width:345;height:96-y}
+        mask:Region{x:0;y:Math.round((1-dock.reveal)*91);width:398;height:96-y}
         color:"transparent"
         WlrLayershell.namespace:"qcazy-dock"
         Dock{id:dock;h:stateHub}
@@ -74,7 +74,7 @@ ShellRoot {
         anchors{top:true;right:true}
         margins{top:54;right:11}
         exclusionMode:ExclusionMode.Ignore
-        implicitWidth:408;implicitHeight:376
+        implicitWidth:408;implicitHeight:610
         color:"transparent"
         visible:stateHub.drawer || drawerMove.running
         Drawer{

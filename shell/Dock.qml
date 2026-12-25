@@ -2,17 +2,17 @@ import QtQuick
 Item {
     id:dock
     required property Hub h
-    width:345;height:96
+    width:398;height:96
     property bool shown:h.started && (hover.hovered||h.windows===0||h.dockPin)
     property real reveal:shown?1:0
     Behavior on reveal{NumberAnimation{duration:240;easing.type:Easing.OutCubic}}
     HoverHandler{id:hover}
     Card{
-        x:5;y:96-71*dock.reveal;height:56;width:335
+        x:5;y:96-71*dock.reveal;height:56;width:388
         Row{
             anchors.centerIn:parent;spacing:5
             Repeater{
-                model:["browser","term","chat","spotify","code","files"]
+                model:["browser","term","chat","spotify","code","files","find"]
                 Item{
                     id:appBtn
                     required property int index
@@ -21,7 +21,7 @@ Item {
                     Key{
                         id:k
                         anchors.centerIn:parent;anchors.verticalCenterOffset:hot?-4:0
-                        width:46;height:42;icon:appBtn.modelData;size:hot?27:22
+                        width:46;height:42;icon:appBtn.index===6?"arch":appBtn.modelData;size:hot?27:22
                         onHit:dock.h.route(appBtn.modelData)
                         
                         Behavior on size{NumberAnimation{duration:160}}
@@ -29,7 +29,7 @@ Item {
                     Rectangle{
                         anchors.bottom:parent.top;anchors.bottomMargin:10;anchors.horizontalCenter:parent.horizontalCenter
                         width:title.implicitWidth+20;height:27;color:"#111";radius:10;visible:k.hot
-                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Firefox","Kitty","ChatGPT","Spotify","Код","Файлы"][appBtn.index]}
+                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Firefox","Kitty","ChatGPT","Spotify","Код","Файлы","Поиск"][appBtn.index]}
                     }
                 }
             }

@@ -128,6 +128,17 @@ def action(s):
     elif s=='sound':launch('pavucontrol')
     elif s=='dnd':
         if run('dunstctl','set-paused','toggle') is None:emit(message='Запусти dunst для уведомлений')
+    elif s in ('minecraft','bots','hostiman'):
+        launch('firefox',dict(minecraft='https://minecraft-hosting.net/',bots='https://bothost.ru/',hostiman='https://my.hostiman.ru/')[s])
+    elif s=='project':
+        path=Path.home()/'Projects'
+        launch('dolphin',str(path if path.is_dir() else Path.home()))
+    elif s=='codex':
+        if shutil.which('codex'):
+            path=Path.home()/'Projects'
+            if path.is_dir():launch('kitty','--directory',str(path),'-e','codex')
+            else:emit(message='Создай папку ~/Projects для Codex')
+        else:emit(message='Codex CLI не установлен')
     elif s=='files':launch('dolphin')
     elif s=='term':launch('kitty','--config',str(ROOT/'kitty.conf'))
     elif s=='browser':launch('firefox')
@@ -139,6 +150,8 @@ def action(s):
         if shutil.which('code'):launch('code')
         else:launch('kitty','-e','nano')
     elif s=='lock':launch('hyprlock','-c',str(ROOT/'hyprlock.conf'))
+    elif s=='coding':
+        action('term'); action('code'); action('browser')
     elif s=='screenshot':
         region=run('slurp',timeout=60)
         if region:
@@ -147,6 +160,8 @@ def action(s):
                 sp.run(['wl-copy','--type','image/png'],input=shot.stdout,check=True)
                 emit(message='Снимок в буфере обмена')
             except (OSError,sp.SubprocessError):emit(message='Не удалось сделать снимок')
+    elif s in ('poweroff','reboot'):
+        if run('systemctl',s) is None:emit(message='Операция недоступна')
     refresh.set()
 
 player=''

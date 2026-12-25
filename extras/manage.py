@@ -14,7 +14,7 @@ def atomic(path,data):
     shutil.copymode(path,out.name)
     os.replace(out.name,path)
 def backup(path):
-    dest=Path.home()/'.local/state/qcazy-black-1'/str(time.time_ns())
+    dest=Path.home()/'.local/state/qcazy-black'/str(time.time_ns())
     dest.mkdir(parents=True,mode=0o700)
     shutil.copy2(path,dest/path.name)
     print("Копия:",dest/path.name)
@@ -60,7 +60,7 @@ def disable():
     a=b'\n'+marker+b' QC-BLACK BEGIN\n'
     b=marker+b' QC-BLACK END\n'
     if old.count(a)!=1 or old.count(b)!=1 or old.index(a)>old.index(b):
-        stop('Границы блока изменены. Проверь конфиг вручную. Копии в ~/.local/state/qcazy-black-1.')
+        stop('Границы блока изменены. Проверь конфиг вручную. Копии в ~/.local/state/qcazy-black.')
     backup(path)
     atomic(path,old[:old.index(a)]+old[old.index(b)+len(b):])
     saved.unlink()

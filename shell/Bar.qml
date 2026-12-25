@@ -23,13 +23,13 @@ Item{
         }
         Row{
             anchors.right:parent.right;anchors.rightMargin:9;anchors.verticalCenter:parent.verticalCenter;spacing:1
-
+            Key{visible:bar.width>=980;label:bar.h.mode;onHit:bar.h.route("drawer")}
             Key{visible:bar.width>840;icon:"wifi";opacity:bar.h.data.wifi?1:.45;onHit:bar.h.route("wifi")}
             Key{visible:bar.width>840;icon:"bt";opacity:bar.h.data.bt?1:.45;onHit:bar.h.route("bluetooth")}
             Key{icon:bar.h.data.muted?"mute":"volume";onHit:bar.h.route("mute")}
             Key{label:(bar.h.data.volume>=0?bar.h.data.volume+"%":"—");visible:bar.width>780;onHit:bar.h.route("sound")}
             Key{icon:"tune";lit:bar.h.drawer;onHit:bar.h.route("drawer")}
-            Key{icon:"lock";onHit:bar.h.route("lock")}
+            Key{icon:"power";onHit:bar.h.route("drawer")}
         }
     }
 }

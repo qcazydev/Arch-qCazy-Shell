@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 # Optional Dunst hook. Only send the application name, never the body of a message.
-exec qs -p "$HOME/.local/share/qcazy-black-1/shell/shell.qml" ipc call qcazy notify "$DUNST_APP_NAME"
+exec qs -p "$HOME/.local/share/qcazy-black/shell/shell.qml" ipc call qcazy notify "$DUNST_APP_NAME"

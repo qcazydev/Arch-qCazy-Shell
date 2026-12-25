@@ -4,15 +4,15 @@ Item {
     property var data: ({})
     property var bars: []
     property string mode: "Домой"
-    property var modes: ["Домой","Фокус","Ночь","Дзен"]
-    property int light:100
+    property var modes: ["Домой","Фокус","Код","Музыка","Ночь","Игра","Дзен"]
+    property bool effects:true
     property bool island:false
     property bool drawer:false
     property bool finder:false
     property bool dockPin:false
     property bool started:false
-    property bool quiet: mode==="Дзен"
-    property bool widgets: ["Домой","Ночь"].indexOf(mode)>=0
+    property bool quiet: mode==="Игра" || mode==="Дзен"
+    property bool widgets: ["Домой","Музыка","Ночь"].indexOf(mode)>=0
     property string notice:""
     property int ws:1
     property int windows:0
@@ -26,6 +26,8 @@ Item {
         else if(key==="find"){drawer=false;island=false;finder=!finder}
         else if(key==="island"){drawer=false;finder=false;island=!island}
         else if(key==="zen")setMode(mode==="Дзен"?"Домой":"Дзен")
+        else if(key==="gaming")setMode("Игра")
+        else if(key==="musicmode")setMode("Музыка")
         else if(key==="focus")setMode(mode==="Фокус"?"Домой":"Фокус")
         else if(key==="home")setMode("Домой")
         else if(key==="night")setMode(mode==="Ночь"?"Домой":"Ночь")
@@ -35,6 +37,7 @@ Item {
     }
     function setMode(m) {
         mode=m;route("close")
+        if(m==="Код")command("coding")
         if(!quiet)flash("Режим  ·  "+m)
     }
     function flash(s){notice=s;clear.restart()}

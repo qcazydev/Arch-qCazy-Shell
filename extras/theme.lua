@@ -1,6 +1,6 @@
 -- QC-BLACK BEGIN
 do
-    local prefix = "bash ~/.local/share/qcazy-black-1/control "
+    local prefix = "bash ~/.local/share/qcazy-black/control "
     hl.on("hyprland.start", function() hl.exec_cmd(prefix .. "start") end)
     hl.config({
         general = {

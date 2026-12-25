@@ -2,10 +2,10 @@
 set -e
 cd -- "$(dirname -- "$0")"
 base="$PWD"
-state="$HOME/.local/state/qcazy-black-1"
+state="$HOME/.local/state/qcazy-black"
 mkdir -p "$state"
 ipc(){ timeout 3 qs -p "$base/shell/shell.qml" ipc call qcazy "$@"; }
-live(){ ipc ping 2>/dev/null | grep -q 'qcazy-1'; }
+live(){ ipc ping 2>/dev/null | grep -q 'qcazy-2'; }
 start(){
     if live; then return; fi
     if [[ -z "$WAYLAND_DISPLAY" || -z "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
