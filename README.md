@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3"><strong>↓ Скачать 1.1.3</strong></a>
+  <a href="https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/9d56e4f47acdf997712b78f8486efa140fe8729f/qCazy-Shell-1.1.3.zip"><strong>↓ Скачать 1.1.3</strong></a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
   <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.mp4">Видео 1.0.0 · 25 с</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
@@ -53,7 +53,7 @@ bash update.sh
 
 ## Быстрый запуск
 
-Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3) и открой терминал в папке загрузки.
+Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/9d56e4f47acdf997712b78f8486efa140fe8729f/qCazy-Shell-1.1.3.zip) и открой терминал в папке загрузки.
 
 ```bash
 bsdtar -xf qCazy-Shell-1.1.3.zip
@@ -73,7 +73,7 @@ bash ~/.local/share/qcazy-shell/control stop
 <details>
 <summary><strong>Проверка архива перед распаковкой</strong></summary>
 
-Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3) в папку с ZIP. Перед распаковкой выполни
+Скачай [контрольные суммы](https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/9d56e4f47acdf997712b78f8486efa140fe8729f/qCazy-Shell-1.1.3.sha256) в папку с ZIP. Перед распаковкой выполни
 
 ```bash
 grep '  qCazy-Shell-1.1.3.zip$' qCazy-Shell-1.1.3.sha256 | sha256sum --check -
