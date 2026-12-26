@@ -8,7 +8,7 @@ if [[ -z "$WAYLAND_DISPLAY" || -z "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
     echo "Запусти в терминале из своего рабочего стола Hyprland после установки Arch."; exit 1
 fi
 if [[ -e "$dir" || -L "$dir" ]]; then
-    echo "Папка уже существует. Ничего не перезаписано. Запуск: bash ~/.local/share/qcazy-shell/control start"; exit 1
+    echo "Для обновления с 1.0.0 используй bash update.sh. Ничего не перезаписано. Запуск: bash ~/.local/share/qcazy-shell/control start"; exit 1
 fi
 pkgs=(quickshell python qt6-declarative qt6-wayland noto-fonts ttf-jetbrains-mono-nerd kitty xdg-utils nano
     wireplumber pipewire-pulse playerctl cava dunst blueman pavucontrol networkmanager grim slurp wl-clipboard hyprlock kdialog htop less)

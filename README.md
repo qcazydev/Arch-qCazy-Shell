@@ -1,7 +1,5 @@
-> **Тестовая версия интерфейса** · В исходниках этой ветки есть «Пуск», закреплённые приложения, музыкальный остров и карточки Dunst. [Как пользоваться](docs/guide.md#интерфейс-в-ветке-devstability). Архив релиза 1.0.0 ниже содержит прежний интерфейс.
-
 <p align="center">
-  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell 1.0.0 — Arch Linux, Hyprland, Quickshell">
+  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell 1.1.0 — Arch Linux, Hyprland, Quickshell">
 </p>
 
 <p align="center">
@@ -10,18 +8,32 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.zip"><strong>↓ Скачать 1.0.0</strong></a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.1.0/qCazy-Shell-1.1.0.zip"><strong>↓ Скачать 1.1.0</strong></a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.mp4">Видео · 25 с</a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.mp4">Видео 1.0.0 · 25 с</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
   <a href="docs/guide.md">Руководство</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.0.0">Релиз 1.0.0</a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.0">Релиз 1.1.0</a>
 </p>
 
-<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.0.0"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, игровой режим и настройки qCazy Shell"></a>
+<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.0"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, игровой режим и настройки qCazy Shell"></a>
 
 <p align="center"><sub>Демонстрация интерфейса с тестовыми данными. Для просмотра без анимации открой скриншоты ниже.</sub></p>
+
+## Новое в 1.1.0
+
+В «Пуске» можно закрепить приложения правой кнопкой мыши. Колёсико над музыкальным островом регулирует громкость. Для карточек справа внизу нажми колокольчик и выбери «Включить». [Подробнее в руководстве](docs/guide.md).
+
+**Если уже стоит 1.0.0**, скачай ZIP выше и выполни в папке загрузки без sudo
+
+```bash
+bsdtar -xf qCazy-Shell-1.1.0.zip
+cd qCazy-Shell-1.1.0
+bash update.sh
+```
+
+Сценарий сохраняет старую папку целиком. Личные правки кода останутся в копии. Для первой установки см. «Быстрый запуск».
 
 ## Три оформления
 
@@ -37,11 +49,11 @@
 
 ## Быстрый запуск
 
-Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.zip) и открой терминал в папке загрузки.
+Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.1.0/qCazy-Shell-1.1.0.zip) и открой терминал в папке загрузки.
 
 ```bash
-bsdtar -xf qCazy-Shell-1.0.0.zip
-cd qCazy-Shell-1.0.0
+bsdtar -xf qCazy-Shell-1.1.0.zip
+cd qCazy-Shell-1.1.0
 bash install.sh
 ```
 
@@ -57,10 +69,10 @@ bash ~/.local/share/qcazy-shell/control stop
 <details>
 <summary><strong>Проверка архива перед распаковкой</strong></summary>
 
-Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.sha256) в папку с ZIP. Перед распаковкой выполни
+Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.1.0/qCazy-Shell-1.1.0.sha256) в папку с ZIP. Перед распаковкой выполни
 
 ```bash
-grep '  qCazy-Shell-1.0.0.zip$' qCazy-Shell-1.0.0.sha256 | sha256sum --check -
+grep '  qCazy-Shell-1.1.0.zip$' qCazy-Shell-1.1.0.sha256 | sha256sum --check -
 ```
 
 Если проверка завершилась ошибкой, скачай архив и контрольные суммы заново из одного выпуска.
@@ -119,4 +131,4 @@ bash ~/.local/share/qcazy-shell/control disable
 
 ---
 
-<p align="center"><sub><b>qCazy Shell &nbsp; 1.0.0</b> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>
+<p align="center"><sub><b>qCazy Shell &nbsp; 1.1.0</b> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>
