@@ -29,7 +29,7 @@ Item {
                     Rectangle{
                         anchors.bottom:parent.top;anchors.bottomMargin:10;anchors.horizontalCenter:parent.horizontalCenter
                         width:title.implicitWidth+20;height:27;color:"#111";radius:10;visible:k.hot
-                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Браузер","Терминал","Снимок",dock.h.cfg.steam?"Steam":"Плеер","Редактор","Файлы","Поиск"][appBtn.index]}
+                        Label{id:title;anchors.centerIn:parent;font.pixelSize:12;text:["Браузер","Терминал","Снимок",dock.h.cfg.steam?"Steam":"Плеер","Редактор","Файлы","Пуск"][appBtn.index]}
                     }
                 }
             }

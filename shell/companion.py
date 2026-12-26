@@ -2,6 +2,7 @@
 import json, os, re, shutil, signal, subprocess as sp, threading as th, time
 from pathlib import Path
 import vault as v
+import notifications
 
 HERE=Path(__file__).resolve().parent
 EXTRA=HERE.parent/'extras'
@@ -43,7 +44,7 @@ class Session:
         self.emit(message=s)
     def prefs(self):
         path=v.PREF/'wallpaper'
-        return dict(prefs=self.cfg,custom=path.as_uri()+'?v='+str(path.stat().st_mtime_ns) if path.is_file() else '')
+        return dict(toastStyle=notifications.enabled(),prefs=self.cfg,custom=path.as_uri()+'?v='+str(path.stat().st_mtime_ns) if path.is_file() else '')
     def change(self,key,val):
         if not v.permitted(key,val):return
         with self.lock:
@@ -203,7 +204,13 @@ class Session:
             if not self.closed.is_set():self.record(key)
         elif key=='mango':
             self.copy(b'mangohud %command%');self.tell('Скопировано · mangohud %command%')
-        elif key=='notices':self.emit(events=events(self.run("dunstctl","history")))
+        elif key in ("toast-on","toast-off"):
+            with self.lock:
+                notifications.apply(key=="toast-on", self.run)
+                self.emit(toastStyle=notifications.enabled())
+                self.tell("Оформление Dunst обновлено")
+        elif key=='notices':
+            self.emit(toastStyle=notifications.enabled(), events=events(self.run("dunstctl","history")))
         elif key=='clip':
             if not self.cfg['history']:self.tell('Включи историю в «Инструментах»');return
             time.sleep(.26)

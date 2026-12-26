@@ -13,6 +13,31 @@ ShellRoot {
         apps:DesktopEntries.applications.values
         onCommand:key=>bridge.write(key+"\n")
     }
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name==="activelayout") {
+                const comma=event.data.indexOf(",")
+                if (comma>=0) stateHub.layoutChanged(event.data.slice(comma+1), true)
+            } else if (event.name==="configreloaded") refreshLayout.restart()
+        }
+    }
+    Timer { id:refreshLayout; interval:250; onTriggered:devices.running=true }
+    Process {
+        id:devices
+        command:["timeout","3","hyprctl","-j","devices"]
+        running:true
+        stdout:StdioCollector {
+            onStreamFinished:{
+                try {
+                    const keyboards=JSON.parse(text).keyboards
+                    const kb=keyboards.find(k=>k.main && k.active_keymap) ||
+                             keyboards.find(k=>k.active_keymap)
+                    if (kb) stateHub.layoutChanged(kb.active_keymap,false)
+                } catch (e) { console.warn("Раскладка недоступна",e) }
+            }
+        }
+    }
     Process{
         id:bridge
         command:["python","-B","-u",Quickshell.shellPath("bridge.py")]
@@ -64,22 +89,34 @@ ShellRoot {
         margins.top:53
         exclusionMode:ExclusionMode.Ignore
         implicitWidth:430;implicitHeight:140;color:"transparent"
-        visible:stateHub.island
-        Player{width:430;compact:true;h:stateHub
-            opacity:stateHub.island?1:0;Behavior on opacity{NumberAnimation{duration:200}}
+        visible:stateHub.island || expanded.opacity>0
+        mask:Region { width:stateHub.island?430:0; height:136 }
+        Player {
+            id:expanded; width:430; compact:true; h:stateHub
+            transformOrigin:Item.Top
+            opacity:stateHub.island?1:0
+            scale:.8+.2*opacity
+            Behavior on opacity { NumberAnimation{duration:215*stateHub.speed;easing.type:Easing.OutCubic} }
+            Key {x:393; y:99; width:28; height:28; icon:"close"; size:14; onHit:stateHub.dismiss()}
         }
     }
     PanelWindow{
         id:controls
-        anchors{top:true;right:true}
-        margins{top:54;right:11}
+        anchors{top:true;bottom:true;left:true;right:true}
         exclusionMode:ExclusionMode.Ignore
-        implicitWidth:408;implicitHeight:610
+        WlrLayershell.layer:WlrLayer.Overlay
+        WlrLayershell.keyboardFocus:stateHub.drawer?WlrKeyboardFocus.Exclusive:WlrKeyboardFocus.None
         color:"transparent"
         visible:stateHub.drawer || drawerMove.running
+        MouseArea { anchors.fill:parent; onClicked:stateHub.dismiss() }
         Drawer{
-            h:stateHub;x:stateHub.drawer?0:416
-            Behavior on x{NumberAnimation{id:drawerMove;duration:270*stateHub.speed;easing.type:Easing.OutCubic}}
+            h:stateHub
+            transformOrigin:Item.TopRight
+            scale:Math.min(1,(parent.height-62)/height,(parent.width-22)/width)
+            y:54; x:stateHub.drawer?parent.width-width-11:parent.width
+            focus:true
+            Keys.onEscapePressed:stateHub.dismiss()
+            Behavior on x{NumberAnimation{id:drawerMove;duration:220*stateHub.speed;easing.type:Easing.OutCubic}}
         }
     }
     PanelWindow{
@@ -112,6 +149,30 @@ ShellRoot {
         color:"#65000000"
         onVisibleChanged:if(visible)Qt.callLater(function(){search.reset()})
         MouseArea{anchors.fill:parent;onClicked:stateHub.route("close")}
-        Finder{id:search;h:stateHub;anchors.centerIn:parent}
+        Finder{
+            opacity:stateHub.finder?1:0
+            anchors.verticalCenterOffset:18*(1-opacity)
+            Behavior on opacity {NumberAnimation{duration:165*stateHub.speed;easing.type:Easing.OutCubic}}
+            id:search; h:stateHub; anchors.centerIn:parent
+            scale:Math.min(1,(parent.width-24)/width,(parent.height-24)/height)
+            resolveIcon:name=>name.startsWith("/")?"file://"+name:Quickshell.iconPath(name,true)
+        }
+    }
+    PanelWindow {
+        anchors.top:true
+        margins.top:58
+        exclusionMode:ExclusionMode.Ignore
+        WlrLayershell.layer:WlrLayer.Overlay
+        mask:Region {}
+        visible:stateHub.layoutTip!==""
+        implicitWidth:252; implicitHeight:44; color:"transparent"
+        Card {
+            anchors.fill:parent
+            Label {
+                anchors.centerIn:parent; width:parent.width-24
+                horizontalAlignment:Text.AlignHCenter
+                text:stateHub.layoutCode+"    ·    "+stateHub.layoutTip
+            }
+        }
     }
 }

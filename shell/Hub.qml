@@ -25,6 +25,25 @@ Item {
     readonly property bool quiet: mode==="Игра" || mode==="Дзен"
     readonly property bool widgets: ["Домой","Музыка","Ночь"].indexOf(mode)>=0
     property string notice:""
+    property string layoutName:""
+    readonly property string layoutCode:{
+        const n=layoutName.toLowerCase()
+        if (/^(russian|русск|ru\b)/.test(n)) return "RU"
+        if (/^(english|англ|us\b|gb\b|en\b)/.test(n)) return "EN"
+        return layoutName.slice(0,2).toUpperCase()
+    }
+    function layoutChanged(name, notify) {
+        const next=(name || "").trim()
+        if (!next || next===layoutName) return
+        layoutName=next
+        if (notify) {
+            layoutTip=layoutCode==="RU"?"Русская раскладка":
+                      layoutCode==="EN"?"Английская раскладка":next
+            hideLayout.restart()
+        }
+    }
+    property string layoutTip:""
+    Timer { id:hideLayout; interval:1150; onTriggered:h.layoutTip="" }
     property string saveText:""
     property int ws:1
     property int windows:0
@@ -55,6 +74,15 @@ Item {
     }
     function route(key) {
         const pages=["settings","parts","games","phone","copies","tools","events"]
+        if(key==="files"){
+            dismiss()
+            const app=apps.find(a=>data.defaultFiles && !a.runInTerminal &&
+                (a.id===data.defaultFiles || a.id===data.defaultFiles+".desktop") &&
+                (a.categories || []).includes("FileManager"))
+            if(app)app.execute()
+            else command("files")
+            return
+        }
         if(key==="browser" || key==="code"){
             const id=key==="browser"?data.defaultBrowser:data.defaultEditor
             const app=id && apps.find(a=>a.id===id || a.id===id+".desktop")
@@ -105,6 +133,17 @@ Item {
             const old=backMode;backMode="";switchMode(old)
         }
     }
+    property int pendingVolume:-1
+    readonly property int displayVolume:pendingVolume>=0 ? pendingVolume : (data.volume ?? -1)
+    function adjustVolume(step) {
+        if (displayVolume<0) return
+        pendingVolume=Math.max(0,Math.min(100,displayVolume+step))
+        flash("Звук  ·  "+pendingVolume+"%")
+        volumeSend.restart()
+        volumeReset.restart()
+    }
+    Timer {id:volumeSend; interval:65; onTriggered:h.command("volume:"+h.pendingVolume)}
+    Timer {id:volumeReset; interval:1800; onTriggered:h.pendingVolume=-1}
     function flash(s){notice=s;clear.restart()}
     function feed(d) {
         if(d.prefs){cfg=d.prefs;saveText=d.saved===false?"Не записано":"Сохранено"}
@@ -112,7 +151,9 @@ Item {
         if(d.message)flash(d.message)
         let o=data
         if(d.volume!==undefined && o.volume!==undefined){
-            if(d.muted!==o.muted || d.volume!==o.volume)flash(d.muted?"Без звука":"Звук  ·  "+d.volume+"%")
+            if (!volumeSend.running && d.volume===pendingVolume) pendingVolume=-1
+            if (pendingVolume>=0) { /* Keep the local wheel preview until wpctl catches up. */ }
+            else if(d.muted!==o.muted || d.volume!==o.volume)flash(d.muted?"Без звука":"Звук  ·  "+d.volume+"%")
             else if(d.micOff!==o.micOff)flash(d.micOff?"Микрофон выключен":"Микрофон включён")
             else if(d.title && d.title!==o.title)flash(d.title)
         }

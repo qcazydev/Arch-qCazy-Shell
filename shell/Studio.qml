@@ -253,11 +253,17 @@ Card {
         }
         Column{
             visible:s.page===6
+            Line{
+                title:"Карточки справа внизу"
+                note:"Dunst · приложение и заголовок без текста сообщения"
+                button:s.d.toastStyle?"Вернуть стиль":"Включить"
+                action:s.d.toastStyle?"toast-off":"toast-on"
+            }
             Line{title:"Не беспокоить";note:"История Dunst остаётся на компьютере.";button:s.d.dnd?"Снять паузу":"Пауза";action:"dnd"}
             Rule{}
             Item{width:1;height:15}
             Section{text:"НЕДАВНИЕ УВЕДОМЛЕНИЯ"}
-            ListView{width:592;height:255;clip:true;model:s.d.events||[]
+            ListView{width:592;height:190;clip:true;model:s.d.events||[]
                 delegate:Item{required property var modelData;width:590;height:54
                     Head{text:parent.modelData.app;width:555}
                     Hint{y:25;text:parent.modelData.text;width:555}

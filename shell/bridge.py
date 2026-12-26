@@ -53,7 +53,8 @@ def system():
         pass
     browser=(run("xdg-settings","get","default-web-browser") or "").removesuffix(".desktop")
     editor=(run("xdg-mime","query","default","text/plain") or "").removesuffix(".desktop")
-    return dict(defaultBrowser=browser,defaultEditor=editor,cpu=cpu,gpu=gpu.replace('NVIDIA GeForce ',''),hz=hz,host=os.uname().nodename,user=getpass.getuser())
+    files=(run("xdg-mime","query","default","inode/directory") or "").removesuffix(".desktop")
+    return dict(defaultFiles=files,defaultBrowser=browser,defaultEditor=editor,cpu=cpu,gpu=gpu.replace('NVIDIA GeForce ',''),hz=hz,host=os.uname().nodename,user=getpass.getuser())
 
 def metrics():
     last=None
@@ -135,7 +136,13 @@ def action(s):
     elif s=='sound':launch('pavucontrol')
     elif s=='dnd':
         if run('dunstctl','set-paused','toggle') is None:emit(message='Запусти dunst для уведомлений')
-    elif s=='files':launch('xdg-open',str(Path.home()))
+    elif s=='files':
+        managers = ('dolphin', 'nautilus', 'thunar', 'nemo', 'pcmanfm-qt', 'pcmanfm', 'caja')
+        manager = next((name for name in managers if shutil.which(name)), None)
+        if manager:
+            launch(manager, str(Path.home()))
+        else:
+            emit(message='Установи Dolphin или Thunar')
     elif s=='scratch':
         try:
             clients=json.loads(run('hyprctl','-j','clients') or '[]')
@@ -187,6 +194,6 @@ if __name__=='__main__':
                 except (TypeError,ValueError):pass
             elif key in ('ingame','outgame'):session.safe(key)
             elif key=='screenshot':th.Thread(target=action,args=(key,),daemon=True).start()
-            elif key.split(':')[0] in ('timer','packages','bindings','help','setwall','phones','ring','sendfile','copyinfo','backupfolder','backup','record','replay','saveclip','mango','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
+            elif key.split(':')[0] in ('timer','packages','bindings','help','setwall','phones','ring','sendfile','copyinfo','backupfolder','backup','record','replay','saveclip','mango','toast-on','toast-off','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
             else:action(key)
     finally:session.stop()

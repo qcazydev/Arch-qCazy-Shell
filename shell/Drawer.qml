@@ -10,6 +10,7 @@ Card{
         if(confirm===s){h.route(s);confirm=""}
         else {confirm=s;powerTimer.restart()}
     }
+    MouseArea { anchors.fill:parent }
     Column{
         x:21;y:16;spacing:14
         Row{
