@@ -5,7 +5,7 @@ base="$PWD"
 state="$HOME/.local/state/qcazy-shell"
 mkdir -p "$state"
 ipc(){ timeout 3 qs -p "$base/shell/shell.qml" ipc call qcazy "$@"; }
-live(){ ipc ping 2>/dev/null | grep -q 'qcazy-shell-1.1.0'; }
+live(){ ipc ping 2>/dev/null | grep -Fxq 'qcazy-shell-1.1.2'; }
 start(){
     if live; then return; fi
     if [[ -z "$WAYLAND_DISPLAY" || -z "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then

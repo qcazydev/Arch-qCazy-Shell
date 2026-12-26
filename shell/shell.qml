@@ -11,6 +11,12 @@ ShellRoot {
         ws:Hyprland.focusedWorkspace?.id ?? 1
         windows:Hyprland.focusedWorkspace?.toplevels.values.length ?? 0
         apps:DesktopEntries.applications.values
+        iconPath:name=>name.startsWith("/")?"file://"+name:Quickshell.iconPath(name,true)
+        launchApp:app=>{
+            if (app.runInTerminal && app.command?.length)
+                Quickshell.execDetached(["kitty","-e",...app.command])
+            else app.execute()
+        }
         onCommand:key=>bridge.write(key+"\n")
     }
     Connections {
@@ -52,7 +58,7 @@ ShellRoot {
     }
     IpcHandler{
         target:"qcazy"
-        function ping():string{return "qcazy-shell-1.1.0"}
+        function ping():string{return "qcazy-shell-1.1.2"}
         function toggle(what:string):void {stateHub.route(what)}
         function notify(app:string):void {if(!stateHub.data.dnd)stateHub.flash("Уведомление · "+app.slice(0,40))}
         function stop():void {Qt.quit()}
@@ -77,12 +83,28 @@ ShellRoot {
     PanelWindow{
         anchors.bottom:true
         visible:!stateHub.quiet && stateHub.mode!=="Фокус"
-        implicitHeight:96;implicitWidth:398
+        implicitHeight:96;implicitWidth:Math.min(dock.idealWidth,screen.width-20)
         exclusionMode:ExclusionMode.Ignore
-        mask:Region{x:0;y:Math.round((1-dock.reveal)*91);width:398;height:96-y}
+        mask:Region{x:0;y:Math.round((1-dock.reveal)*91);width:dock.width;height:96-y}
         color:"transparent"
         WlrLayershell.namespace:"qcazy-dock"
-        Dock{id:dock;h:stateHub}
+        Dock{id:dock;h:stateHub;width:parent.width}
+    }
+    PanelWindow {
+        anchors{top:true;bottom:true;left:true;right:true}
+        exclusionMode:ExclusionMode.Ignore
+        WlrLayershell.layer:WlrLayer.Overlay
+        WlrLayershell.keyboardFocus:visible?WlrKeyboardFocus.Exclusive:WlrKeyboardFocus.None
+        visible:!!stateHub.dockMenu && !stateHub.quiet
+        color:"transparent"
+        MouseArea { anchors.fill:parent; onClicked:stateHub.dockMenu="" }
+        AppMenu {
+            h:stateHub; fromDock:true; appId:stateHub.dockMenu
+            x:Math.max(8,Math.min(parent.width-width-8,(parent.width-width)/2+stateHub.dockOffset))
+            y:parent.height-height-88
+            focus:true
+            onClosed:stateHub.dockMenu=""
+        }
     }
     PanelWindow{
         anchors.top:true
@@ -140,6 +162,34 @@ ShellRoot {
         }
         onVisibleChanged:if(visible)Qt.callLater(function(){studio.forceActiveFocus()})
     }
+    PanelWindow {
+        anchors {top:true;bottom:true;left:true;right:true}
+        exclusionMode:ExclusionMode.Ignore
+        WlrLayershell.layer:WlrLayer.Overlay
+        WlrLayershell.keyboardFocus:WlrKeyboardFocus.Exclusive
+        visible:stateHub.tasks
+        color:"#45000000"
+        onVisibleChanged:if(visible)manager.reset()
+        MouseArea {anchors.fill:parent;onClicked:manager.closeOrCancel()}
+        TaskManager {
+            id:manager; h:stateHub; anchors.centerIn:parent
+            scale:Math.min(1,(parent.width-24)/width,(parent.height-24)/height)
+            onTerminate:(pid,start)=>monitor.write(pid+" "+start+"\n")
+        }
+        Process {
+            id:monitor
+            command:["python","-B","-u",Quickshell.shellPath("tasks.py")]
+            running:stateHub.tasks
+            stdinEnabled:true
+            stdout:SplitParser {
+                onRead:line=>{
+                    try {manager.load(JSON.parse(line))}
+                    catch(e) {manager.message="Не удалось прочитать список процессов"}
+                }
+            }
+            onExited:if(stateHub.tasks)manager.message="Сбор данных остановлен. Открой окно заново."
+        }
+    }
     PanelWindow{
         anchors{top:true;bottom:true;left:true;right:true}
         WlrLayershell.layer:WlrLayer.Overlay
@@ -155,7 +205,7 @@ ShellRoot {
             Behavior on opacity {NumberAnimation{duration:165*stateHub.speed;easing.type:Easing.OutCubic}}
             id:search; h:stateHub; anchors.centerIn:parent
             scale:Math.min(1,(parent.width-24)/width,(parent.height-24)/height)
-            resolveIcon:name=>name.startsWith("/")?"file://"+name:Quickshell.iconPath(name,true)
+
         }
     }
     PanelWindow {

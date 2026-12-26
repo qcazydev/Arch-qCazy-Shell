@@ -31,6 +31,7 @@ Canvas {
         case "steam":circle(16,8,5);circle(16,8,2);circle(7,17,3);line([1,13,7,17]);line([7,14,11,8]);line([10,17,16,13]);break
         case "check":line([4,12,9,17,20,6]);break
         case "files":line([2,6,9,6,11,8,22,8,22,20,2,20,2,6]);line([2,11,22,11]);break
+        case "software":for(let i=0;i<4;i++)c.strokeRect(3+10*(i%2),3+10*Math.floor(i/2),7,7);break
         case "term":line([3,5,10,12,3,19]);line([12,19,21,19]);break
         case "browser":circle(12,12,10);line([2,12,22,12]);c.beginPath();c.moveTo(12,2);c.bezierCurveTo(5,6,5,18,12,22);c.bezierCurveTo(19,18,19,6,12,2);c.stroke();break
         case "code":line([8,6,2,12,8,18]);line([16,6,22,12,16,18]);line([14,3,10,21]);break

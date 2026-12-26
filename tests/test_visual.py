@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import unittest
 from tempfile import TemporaryDirectory
@@ -44,3 +45,19 @@ class VisualTests(unittest.TestCase):
         self.assertTrue(vault.permitted('favorites', ['firefox', 'kitty']))
         for bad in (['a','a'], [None], [''], 'kitty', list(map(str, range(25)))):
             self.assertFalse(vault.permitted('favorites', bad))
+
+    def test_dock_and_start_survive_restart_independently(self):
+        path = Path(os.environ["XDG_CONFIG_HOME"])/"settings.json"
+        with patch.object(vault, "SETTINGS", path):
+            vault.write(path, {"favorites":["kitty"]})
+            cfg = vault.load_prefs()
+            self.assertIn(":browser", cfg["dockItems"])
+            cfg.update(dockItems=["discord", ":files"], hiddenApps=["game"])
+            vault.write(path, cfg)
+            restored = vault.load_prefs()
+            self.assertEqual(restored["favorites"], ["kitty"])
+            self.assertEqual(restored["dockItems"], ["discord", ":files"])
+            self.assertEqual(restored["hiddenApps"], ["game"])
+            self.assertFalse(vault.permitted("dockItems", ["discord", "discord"]))
+            self.assertFalse(vault.permitted("dockItems", [None]))
+            self.assertTrue(vault.permitted("dockItems", []))

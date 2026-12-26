@@ -19,6 +19,7 @@ Item {
     property bool island:false
     property bool drawer:false
     property bool finder:false
+    property bool tasks:false
     property bool panel:false
     property int page:0
     property bool started:false
@@ -52,6 +53,50 @@ Item {
     property string headline: data.title || "Музыка"
     property string subtitle: data.artist || data.player || "Запусти плеер"
     property var apps: []
+    property var iconPath: name => ""
+    property var launchApp: app => app.execute()
+    readonly property var shortcuts: ({
+        ":software":["Программы","software"], ":browser":["Браузер","browser"], ":term":["Терминал","term"],
+        ":screenshot":["Снимок","screenshot"], ":code":["Редактор","code"],
+        ":media":cfg.steam?["Steam","steam"]:["Плеер","island"],
+        ":files":["Файлы","files"], ":find":["Пуск","find"]
+    })
+    readonly property var dockItems: cfg.dockItems || [":browser",":software",":screenshot",":media",":code",":files"]
+    readonly property var hiddenApps:cfg.hiddenApps || []
+    property string dockMenu:""
+    property real dockOffset:0
+    function showContext(id,offset){
+        dismiss()
+        dockOffset=offset
+        dockMenu=id
+    }
+    function entry(id) { return apps.find(a=>a.id===id) }
+    function titleFor(id) { return shortcuts[id]?.[0] || entry(id)?.name || id }
+    function launch(id) {
+        const shortcut=shortcuts[id]
+        const app=entry(id)
+        dismiss()
+        if (shortcut) route(shortcut[1])
+        else if (app) launchApp(app)
+        else flash("Приложение недоступно")
+    }
+    function moveDock(id, delta) {
+        const i=dockItems.indexOf(id)
+        if (i<0 || i+delta<0 || i+delta>=dockItems.length) return
+        const next=dockItems.slice()
+        next.splice(i,1)
+        next.splice(i+delta,0,id)
+        put("dockItems",next)
+    }
+    function toggleItem(field,id) {
+        const items=field==="dockItems"?dockItems:(cfg[field]||[])
+        const max=field==="hiddenApps"?256:24
+        if (!id || id.length>256) return "Некорректный ярлык"
+        if (items.includes(id)) put(field,items.filter(x=>x!==id))
+        else if (items.length>=max) return "Достигнут лимит · "+max
+        else put(field,items.concat([id]))
+        return ""
+    }
     property string backMode:""
     property bool sawGame:false
     property string phoneId:""
@@ -65,7 +110,7 @@ Item {
         command("pref:"+JSON.stringify([key,value]))
         if(key==="autoGame")autoMode()
     }
-    function dismiss(){drawer=false;finder=false;island=false;panel=false}
+    function dismiss(){tasks=false;dockMenu="";drawer=false;finder=false;island=false;panel=false}
     function openPage(i){
         dismiss();page=i;panel=true
         if(i===3)command("phones")
@@ -85,7 +130,7 @@ Item {
         }
         if(key==="browser" || key==="code"){
             const id=key==="browser"?data.defaultBrowser:data.defaultEditor
-            const app=id && apps.find(a=>a.id===id || a.id===id+".desktop")
+            const app=id && apps.find(a=>!a.runInTerminal && (a.id===id || a.id===id+".desktop"))
             dismiss()
             if(app)app.execute()
             else command(key)
@@ -96,6 +141,8 @@ Item {
             const target=pages.indexOf(key)
             if(panel && page===target)dismiss()
             else openPage(target)
+        } else if(key==="tasks"){
+            if(!tasks){dismiss();tasks=true}
         } else if(["drawer","find","island"].includes(key)){
             const b=key==="find"?"finder":key
             let show=!h[b];dismiss();h[b]=show
@@ -107,7 +154,7 @@ Item {
         else if(key==="night")setMode(mode==="Ночь"?"Домой":"Ночь")
         else if(key==="close")dismiss()
         else {
-            if(["lock","wifi","bluetooth","sound","screenshot","ocr","clip","record","tasks","kde","setwall","sendfile","backupfolder","display","translator","browser","steam","help","bindings","timer","packages"].includes(key) || key.startsWith("sendfile:"))dismiss()
+            if(["software","lock","wifi","bluetooth","sound","screenshot","ocr","clip","record","kde","setwall","sendfile","backupfolder","display","translator","browser","steam","help","bindings","timer","packages"].includes(key) || key.startsWith("sendfile:"))dismiss()
             command(key)
         }
     }
@@ -121,7 +168,7 @@ Item {
         backMode=""
         dismiss()
         switchMode(m)
-        if(m==="Код"){route("term");route("code");route("browser")}
+        if(m==="Код"){route("code");route("browser")}
     }
     function autoMode(){
         const active=cfg.autoGame && !!data.gameOn

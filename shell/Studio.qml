@@ -241,7 +241,7 @@ Card {
         Column{
             visible:s.page===5
             Section{text:"БЫСТРЫЕ ДЕЙСТВИЯ"}
-            Line{title:"Диспетчер задач";note:"Ctrl + Shift + Esc   ·   htop";button:"Открыть";action:"tasks"}
+            Line{title:"Диспетчер задач";note:"Ctrl + Shift + Esc   ·   процессы и нагрузка";button:"Открыть";action:"tasks"}
             Line{title:"Распознать текст с экрана";note:"Win + T   ·   русский и английский, результат в буфере";button:"Выделить";action:"ocr"}
             Line{title:"Переводчик";note:"Открыть Dialect, вставить текст вручную";button:"Открыть";action:"translator"}
             Rule{}
@@ -249,7 +249,7 @@ Card {
             Line{title:"Выбрать текст из истории";note:"Win + V   ·   cliphist и wofi";button:"Открыть";action:"clip"}
             Rule{}
             Line{title:"Снимок области";note:"Выдели фрагмент, затем вставь с помощью Ctrl + V";button:"Снимок";action:"screenshot"}
-            Line{title:"Дополнительные приложения";note:"Установка по выбору в терминале";button:"Пакеты";action:"packages"}
+            Line{title:"Дополнительные приложения";note:"Выбор программ и просмотр зависимостей";button:"Пакеты";action:"packages"}
         }
         Column{
             visible:s.page===6

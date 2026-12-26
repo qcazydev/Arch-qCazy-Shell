@@ -157,9 +157,8 @@ class Session:
         time.sleep(.28)
         return self.run('kdialog','--getexistingdirectory' if folder else '--getopenfilename',str(v.HOME),timeout=300)
     def extra(self,key):
-        if key in ('timer','packages','bindings'):
-            self.launch('kitty','--hold','-e','bash',str(EXTRA/'setup.sh'),key)
-        elif key=='help':self.launch('kitty','-e','less',str(HERE.parent/'README.md'))
+        if key in ('timer','packages','bindings','help'):
+            self.launch('python',str(EXTRA/'desktop.py'),key)
         elif key in ('ingame','outgame'):self.game_mode(key=='ingame')
         elif key=='setwall':
             choice=self.dialog()
@@ -226,5 +225,5 @@ class Session:
             out=sp.check_output(['tesseract','stdin','stdout','-l','rus+eng'],input=shot,timeout=60)
             if out.strip():self.copy(out.strip());self.tell('Текст скопирован')
             else:self.tell('Текст не найден')
-        elif key in ('display','tasks','translator','kde','steam'):
-            self.launch(*dict(display=['wdisplays'],tasks=['kitty','-e','htop'],translator=['dialect'],kde=['kdeconnect-app'],steam=['steam'])[key])
+        elif key in ('display','translator','kde','steam'):
+            self.launch(*dict(display=['wdisplays'],translator=['dialect'],kde=['kdeconnect-app'],steam=['steam'])[key])

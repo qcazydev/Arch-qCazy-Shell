@@ -10,8 +10,8 @@ fi
 if [[ -e "$dir" || -L "$dir" ]]; then
     echo "Для обновления с 1.0.0 используй bash update.sh. Ничего не перезаписано. Запуск: bash ~/.local/share/qcazy-shell/control start"; exit 1
 fi
-pkgs=(quickshell python qt6-declarative qt6-wayland noto-fonts ttf-jetbrains-mono-nerd kitty xdg-utils nano
-    wireplumber pipewire-pulse playerctl cava dunst blueman pavucontrol networkmanager grim slurp wl-clipboard hyprlock kdialog htop less)
+pkgs=(quickshell python qt6-declarative qt6-wayland noto-fonts ttf-jetbrains-mono-nerd kitty xdg-utils mousepad
+    wireplumber pipewire-pulse playerctl cava dunst blueman pavucontrol networkmanager grim slurp wl-clipboard hyprlock kdialog)
 # Respect configured desktop applications; provide fallbacks on fresh installations.
 if ! xdg-mime query default inode/directory 2>/dev/null | grep -q '[.]desktop$'; then
     pkgs+=(dolphin)
@@ -23,9 +23,14 @@ missing=()
 for pkg in "${pkgs[@]}"; do pacman -Q "$pkg" &>/dev/null || missing+=("$pkg"); done
 if (( ${#missing[@]} )); then
     printf "Нужны пакеты из репозиториев Arch: %s\n" "${missing[*]}"
-    read -rp "Показать транзакцию pacman и установить их? [y/N] " choice
-    [[ "$choice" = y || "$choice" = Y ]] || exit 1
-    sudo pacman -S --needed "${missing[@]}"
+    if [[ ${1:-} == --gui ]]; then
+        python -c 'from extras.desktop import install; import sys; install(sys.argv[1:])' "${missing[@]}"
+        for pkg in "${missing[@]}"; do pacman -Q "$pkg" &>/dev/null || exit 1; done
+    else
+        read -rp "Показать транзакцию pacman и установить их? [y/N] " choice
+        [[ "$choice" = y || "$choice" = Y ]] || exit 1
+        sudo pacman -S --needed "${missing[@]}"
+    fi
 fi
 mkdir -p "$HOME/.local/share"
 mkdir "$dir"

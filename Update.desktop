@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Установить или обновить qCazy Shell
+Comment=Графическая установка и обновление с резервной копией
+Icon=system-software-update
+Terminal=false
+Exec=python3 -c "import sys,runpy,pathlib,urllib.parse as u; p=pathlib.Path(u.unquote(u.urlsplit(sys.argv[1]).path) if sys.argv[1].startswith('file:') else sys.argv[1]); runpy.run_path(str(p.with_name('update_gui.py')),run_name='__main__')" %k

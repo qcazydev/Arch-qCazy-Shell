@@ -78,7 +78,7 @@ def metrics():
         emit(cpuUse=pct,cpuTemp=str(round(int(tmp)/1000))+'°' if tmp.isdigit() else '',
              gpuTemp=g[0].strip()+'°' if g and g[0].strip().isdigit() else '',
              gpuUse=g[1].strip()+'%' if len(g)>1 and g[1].strip().isdigit() else '—',
-             ram=ram,mem=round(total/1048576,1),space=round(shutil.disk_usage('/').free/1073741824))
+             ram=ram,mem=round(total/1048576,1),diskTotal=round(shutil.disk_usage('/').total/1073741824),space=round(shutil.disk_usage('/').free/1073741824))
         time.sleep(3)
 
 def track():
@@ -131,18 +131,13 @@ def action(s):
         n=s[-1]
         if run('hyprctl','dispatch','hl.dsp.focus({ workspace = "'+n+'" })') not in ('ok',''):
             run('hyprctl','dispatch','workspace',n)
-    elif s=='wifi':launch('kitty','-e','nmtui')
+    elif s in ('wifi','software','files','code'):
+        key = 'editor' if s=='code' else s
+        launch(sys.executable,str(ROOT.parent/'extras'/'desktop.py'),key)
     elif s=='bluetooth':launch('blueman-manager')
     elif s=='sound':launch('pavucontrol')
     elif s=='dnd':
         if run('dunstctl','set-paused','toggle') is None:emit(message='Запусти dunst для уведомлений')
-    elif s=='files':
-        managers = ('dolphin', 'nautilus', 'thunar', 'nemo', 'pcmanfm-qt', 'pcmanfm', 'caja')
-        manager = next((name for name in managers if shutil.which(name)), None)
-        if manager:
-            launch(manager, str(Path.home()))
-        else:
-            emit(message='Установи Dolphin или Thunar')
     elif s=='scratch':
         try:
             clients=json.loads(run('hyprctl','-j','clients') or '[]')
@@ -157,10 +152,6 @@ def action(s):
         browser=next((x for x in ('firefox','chromium','brave','google-chrome','vivaldi') if shutil.which(x)),None)
         if browser:launch(browser)
         else:emit(message="Выбери браузер в меню приложений")
-    elif s=='code':
-        editor=next((x for x in ('code','kate','gedit','gnome-text-editor','mousepad') if shutil.which(x)),None)
-        if editor:launch(editor)
-        else:launch('kitty','-e','nano')
     elif s=='lock':launch('hyprlock','-c',str(ROOT/'hyprlock.conf'))
     elif s=='screenshot':
         time.sleep(.24)
@@ -194,6 +185,6 @@ if __name__=='__main__':
                 except (TypeError,ValueError):pass
             elif key in ('ingame','outgame'):session.safe(key)
             elif key=='screenshot':th.Thread(target=action,args=(key,),daemon=True).start()
-            elif key.split(':')[0] in ('timer','packages','bindings','help','setwall','phones','ring','sendfile','copyinfo','backupfolder','backup','record','replay','saveclip','mango','toast-on','toast-off','notices','clip','ocr','display','tasks','translator','kde','steam'):session.async_action(key)
+            elif key.split(':')[0] in ('timer','packages','bindings','help','setwall','phones','ring','sendfile','copyinfo','backupfolder','backup','record','replay','saveclip','mango','toast-on','toast-off','notices','clip','ocr','display','translator','kde','steam'):session.async_action(key)
             else:action(key)
     finally:session.stop()

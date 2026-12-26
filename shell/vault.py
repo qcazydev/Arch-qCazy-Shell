@@ -10,12 +10,14 @@ TARGET=PREF/"backup.json"
 STAMP=STATE/"last-backup"
 DEFAULT=dict(wall=0, dim=5, glass=93, accent=0, position=0, size=100, motion=1,
              ash=True,pin=False,info=True,player=True,cycle=False,autoGame=True,
-             quietGame=False,phone=False,steam=False,history=False,favorites=[])
+             quietGame=False,phone=False,steam=False,history=False,favorites=[],
+             dockItems=[':browser', ':software', ':screenshot', ':media', ':code', ':files'],
+             hiddenApps=[])
 RANGES=dict(wall=(0,3),dim=(0,75),glass=(58,100),accent=(0,4),position=(0,2),
             size=(75,115),motion=(0,2))
 def permitted(key,val):
-    if key == 'favorites':
-        return (isinstance(val, list) and len(val) <= 24
+    if key in ('favorites', 'dockItems', 'hiddenApps'):
+        return (isinstance(val, list) and len(val) <= (256 if key == 'hiddenApps' else 24)
                 and all(isinstance(item, str) and 0 < len(item) <= 256 for item in val)
                 and len(set(val)) == len(val))
     return (isinstance(key,str) and key in DEFAULT and type(val) is type(DEFAULT[key])

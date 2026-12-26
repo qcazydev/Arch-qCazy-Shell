@@ -7,16 +7,6 @@ Item{
         color:Qt.rgba(.035,.035,.035,bar.h.cfg.glass/100);x:10;y:7;width:bar.width-20;height:39
         Row{
             id:leftSide; x:8;anchors.verticalCenter:parent.verticalCenter;spacing:4
-            Rectangle {
-                width:bar.width>=980?88:36; height:32; radius:11
-                color:start.containsMouse?"#454548":"#262628"
-                ArchLogo { x:9; y:7; width:18; height:18 }
-                Label { visible:parent.width>40; x:35; height:32; text:"Пуск"; font.weight:Font.Medium }
-                MouseArea {
-                    id:start; anchors.fill:parent; hoverEnabled:true
-                    cursorShape:Qt.PointingHandCursor; onClicked:bar.h.route("find")
-                }
-            }
             Repeater{model:bar.width>840?5:3
                 Key{required property int index;label:String(index+1);lit:bar.h.ws===index+1;width:bar.width<900?26:39;height:24;anchors.verticalCenter:parent.verticalCenter;onHit:bar.h.route("ws:"+(index+1))}
             }
