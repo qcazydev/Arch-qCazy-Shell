@@ -10,12 +10,15 @@ fi
 if [[ -L $app || ! -f $app/control || ! -f $app/shell/shell.qml || $app -ef . ]]; then
     echo "Запусти из распакованного архива. Для первой установки используй bash install.sh."; exit 1
 fi
-grep -Eq 'qcazy-shell-1\.([01]\.0|1\.[12]-preview)' "$app/control" || {
-    echo "Обновление предназначено для qCazy Shell 1.0.0, 1.1.0, 1.1.1-preview и 1.1.2-preview."; exit 1
+grep -Eq 'qcazy-shell-1\.([01]\.0|1\.[12]-preview|1\.2)' "$app/control" || {
+    echo "Обновление предназначено для qCazy Shell 1.0.0, 1.1.0, 1.1.1-preview и 1.1.2-preview, а также 1.1.2."; exit 1
 }
 command -v qs >/dev/null
 test -f extras/desktop.py
 test -f shell/AppMenu.qml
+test -f shell/WindowGroups.qml
+test -f shell/DockPreview.qml
+test -f shell/WindowCapture.qml
 test -f shell/TaskManager.qml
 test -f shell/tasks.py
 test -f shell/AppIcon.qml
@@ -58,6 +61,6 @@ mv -T "$app" "$stage/previous"
 mv -T "$stage/new" "$app"
 bash "$app/control" start 9>&-
 sleep 1
-[[ $(ping_shell) == qcazy-shell-1.1.2 ]]
+[[ $(ping_shell) == qcazy-shell-1.1.3 ]]
 trap - EXIT
-echo "qCazy Shell 1.1.2 запущена."
+echo "qCazy Shell 1.1.3 запущена."

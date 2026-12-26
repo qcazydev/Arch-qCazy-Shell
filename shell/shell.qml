@@ -10,6 +10,8 @@ ShellRoot {
         id:stateHub
         ws:Hyprland.focusedWorkspace?.id ?? 1
         windows:Hyprland.focusedWorkspace?.toplevels.values.length ?? 0
+        groups.clients:ToplevelManager.toplevels.values
+        captureUrl:Qt.resolvedUrl("WindowCapture.qml")
         apps:DesktopEntries.applications.values
         iconPath:name=>name.startsWith("/")?"file://"+name:Quickshell.iconPath(name,true)
         launchApp:app=>{
@@ -58,7 +60,7 @@ ShellRoot {
     }
     IpcHandler{
         target:"qcazy"
-        function ping():string{return "qcazy-shell-1.1.2"}
+        function ping():string{return "qcazy-shell-1.1.3"}
         function toggle(what:string):void {stateHub.route(what)}
         function notify(app:string):void {if(!stateHub.data.dnd)stateHub.flash("Уведомление · "+app.slice(0,40))}
         function stop():void {Qt.quit()}
@@ -83,12 +85,22 @@ ShellRoot {
     PanelWindow{
         anchors.bottom:true
         visible:!stateHub.quiet && stateHub.mode!=="Фокус"
-        implicitHeight:96;implicitWidth:Math.min(dock.idealWidth,screen.width-20)
+        implicitHeight:278;implicitWidth:Math.min(Math.max(288,dock.idealWidth),screen.width-20)
         exclusionMode:ExclusionMode.Ignore
-        mask:Region{x:0;y:Math.round((1-dock.reveal)*91);width:dock.width;height:96-y}
+        mask:Region {
+            x:Math.round(dock.x); y:182+Math.round((1-dock.reveal)*91)
+            width:dock.width; height:278-y
+            Region {
+                x:Math.round(dock.x+dock.previewX); y:0
+                width:dock.previewOpen?288:0; height:209
+            }
+        }
         color:"transparent"
         WlrLayershell.namespace:"qcazy-dock"
-        Dock{id:dock;h:stateHub;width:parent.width}
+        Dock {
+            id:dock; h:stateHub; anchors.bottom:parent.bottom; anchors.horizontalCenter:parent.horizontalCenter
+            width:Math.min(idealWidth,parent.width)
+        }
     }
     PanelWindow {
         anchors{top:true;bottom:true;left:true;right:true}

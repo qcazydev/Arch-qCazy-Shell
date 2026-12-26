@@ -6,6 +6,8 @@ Card {
     property string appId:""
     property bool fromDock:false
     readonly property bool isStart:appId===":find"
+    readonly property bool running:fromDock && h.groups.windows(appId).length>0
+    readonly property bool transientWindow:appId.startsWith(":window:")
     property string warning:""
     signal closed()
     readonly property var app: h.entry(appId)
@@ -44,14 +46,30 @@ Card {
             Label {x:48; height:38; width:192; font.weight:Font.DemiBold; text:menu.h.titleFor(menu.appId)}
         }
         Rectangle {width:238; x:4; height:1; color:"#393940"}
-        Option {visible:!!menu.app || !!menu.h.shortcuts[menu.appId];title:"Открыть"; symbol:"↗"; onChosen:{menu.h.launch(menu.appId);menu.closed()}}
+        Option {visible:menu.running || !!menu.app || !!menu.h.shortcuts[menu.appId]
+            title:menu.running?"Перейти к окну":"Открыть"; symbol:"↗"
+            onChosen:{
+                if(menu.running) menu.h.groups.next(menu.appId)
+                else menu.h.launch(menu.appId)
+                menu.closed()
+            }
+        }
+        Option {
+            visible:menu.running && !menu.transientWindow
+            title:"Открыть новое окно"; symbol:"+"
+            onChosen:{menu.h.groups.newWindow(menu.appId);menu.closed()}
+        }
+        Option {
+            visible:menu.running
+            title:"Закрыть окно"; symbol:"×"
+            onChosen:{menu.h.groups.closeOne(menu.appId);menu.closed()}}
         Option {
             visible:menu.isStart
             title:"Диспетчер задач"; symbol:"▥"
             onChosen:{menu.h.route("tasks");menu.closed()}
         }
         Option {
-            visible:!menu.isStart
+            visible:!menu.isStart && !menu.transientWindow
             title:menu.slot>=0?"Открепить от дока":"Закрепить в доке"
             symbol:menu.slot>=0?"−":"+"
             onChosen:menu.toggle("dockItems")

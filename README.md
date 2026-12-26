@@ -1,9 +1,9 @@
-## qCazy Shell 1.1.2 · Пуск, док и диспетчер задач
+## qCazy Shell 1.1.3 · Управление окнами из дока
 
-Распакуй папку целиком и открой **Update.desktop** в Dolphin. Для графического запуска нужны Python, KDialog и сеанс Hyprland. Поддерживаются установка и обновление с 1.0.0, 1.1.0, 1.1.1-preview или 1.1.2-preview. [Инструкция](docs/guide.md).
+Распакуй папку целиком и открой **Update.desktop** в Dolphin. Для графического запуска нужны Python, KDialog и сеанс Hyprland. Поддерживаются установка и обновление с 1.0.0, 1.1.0, 1.1.1-preview, 1.1.2-preview или 1.1.2. [Инструкция](docs/guide.md).
 
 <p align="center">
-  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell 1.1.2 — Arch Linux, Hyprland, Quickshell">
+  <img src="docs/media/cover.png" width="100%" alt="qCazy Shell 1.1.3 — Arch Linux, Hyprland, Quickshell">
 </p>
 
 <p align="center">
@@ -12,28 +12,28 @@
 </p>
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/b4d11f99b78fbd2e74263715e86be03af33e7350/qCazy-Shell-1.1.2.zip"><strong>↓ Скачать 1.1.2</strong></a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3"><strong>↓ Скачать 1.1.3</strong></a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
   <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/download/v1.0.0/qCazy-Shell-1.0.0.mp4">Видео 1.0.0 · 25 с</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
   <a href="docs/guide.md">Руководство</a>
   &nbsp;&nbsp; · &nbsp;&nbsp;
-  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.2">Релиз 1.1.2</a>
+  <a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3">Релиз 1.1.3</a>
 </p>
 
-<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.2"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, игровой режим и настройки qCazy Shell"></a>
+<a href="https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3"><img src="docs/media/showcase.webp" width="100%" alt="Смена трёх фонов, игровой режим и настройки qCazy Shell"></a>
 
 <p align="center"><sub>Демонстрация интерфейса с тестовыми данными. Для просмотра без анимации открой скриншоты ниже.</sub></p>
 
-## Новое в 1.1.2
+## Новое в 1.1.3
 
-«Пуск» находится слева в доке. Правый клик по Arch открывает меню с диспетчером задач. В «Пуске» можно закрепить приложения правой кнопкой мыши. Колёсико над музыкальным островом регулирует громкость. Для карточек справа внизу нажми колокольчик и выбери «Включить». [Подробнее в руководстве](docs/guide.md).
+Док показывает запущенные приложения. Наведи мышь на значок для просмотра окна, нажми для переключения или перетащи для закрепления. «Пуск» находится слева в доке. Правый клик по Arch открывает меню с диспетчером задач. В «Пуске» можно закрепить приложения правой кнопкой мыши. Колёсико над музыкальным островом регулирует громкость. Для карточек справа внизу нажми колокольчик и выбери «Включить». [Подробнее в руководстве](docs/guide.md).
 
-**Если уже стоит 1.0.0, 1.1.0 или предварительная сборка 1.1.1 / 1.1.2**, скачай ZIP выше и выполни в папке загрузки без sudo
+**Если уже стоит 1.0.0, 1.1.0, 1.1.2 или предварительная сборка 1.1.1 / 1.1.2**, скачай ZIP выше и выполни в папке загрузки без sudo
 
 ```bash
-bsdtar -xf qCazy-Shell-1.1.2.zip
-cd qCazy-Shell-1.1.2
+bsdtar -xf qCazy-Shell-1.1.3.zip
+cd qCazy-Shell-1.1.3
 bash update.sh
 ```
 
@@ -53,11 +53,11 @@ bash update.sh
 
 ## Быстрый запуск
 
-Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/b4d11f99b78fbd2e74263715e86be03af33e7350/qCazy-Shell-1.1.2.zip) и открой терминал в папке загрузки.
+Понадобятся **Arch Linux**, сеанс **Hyprland** с PipeWire и интернет для установки пакетов. Интерфейс рассчитан на один монитор. Если уже используешь другую панель, останови её перед пробным запуском. [Скачай ZIP](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3) и открой терминал в папке загрузки.
 
 ```bash
-bsdtar -xf qCazy-Shell-1.1.2.zip
-cd qCazy-Shell-1.1.2
+bsdtar -xf qCazy-Shell-1.1.3.zip
+cd qCazy-Shell-1.1.3
 bash install.sh
 ```
 
@@ -73,10 +73,10 @@ bash ~/.local/share/qcazy-shell/control stop
 <details>
 <summary><strong>Проверка архива перед распаковкой</strong></summary>
 
-Скачай [контрольные суммы](https://raw.githubusercontent.com/qcazydev/Arch-qCazy-Shell/b4d11f99b78fbd2e74263715e86be03af33e7350/qCazy-Shell-1.1.2.sha256) в папку с ZIP. Перед распаковкой выполни
+Скачай [контрольные суммы](https://github.com/qcazydev/Arch-qCazy-Shell/releases/tag/v1.1.3) в папку с ZIP. Перед распаковкой выполни
 
 ```bash
-grep '  qCazy-Shell-1.1.2.zip$' qCazy-Shell-1.1.2.sha256 | sha256sum --check -
+grep '  qCazy-Shell-1.1.3.zip$' qCazy-Shell-1.1.3.sha256 | sha256sum --check -
 ```
 
 Если проверка завершилась ошибкой, скачай архив и контрольные суммы заново из одного выпуска.
@@ -135,4 +135,4 @@ bash ~/.local/share/qcazy-shell/control disable
 
 ---
 
-<p align="center"><sub><b>qCazy Shell &nbsp; 1.1.2</b> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>
+<p align="center"><sub><b>qCazy Shell &nbsp; 1.1.3</b> &nbsp; / &nbsp; <a href="https://github.com/qcazydev/Arch-qCazy-Shell/issues">Сообщить об ошибке</a> &nbsp; / &nbsp; <a href="docs/guide.md">Документация</a></sub></p>

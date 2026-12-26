@@ -63,6 +63,8 @@ Item {
     })
     readonly property var dockItems: cfg.dockItems || [":browser",":software",":screenshot",":media",":code",":files"]
     readonly property var hiddenApps:cfg.hiddenApps || []
+    readonly property WindowGroups groups: WindowGroups {hub:h}
+    property url captureUrl:""
     property string dockMenu:""
     property real dockOffset:0
     function showContext(id,offset){
@@ -71,7 +73,10 @@ Item {
         dockMenu=id
     }
     function entry(id) { return apps.find(a=>a.id===id) }
-    function titleFor(id) { return shortcuts[id]?.[0] || entry(id)?.name || id }
+    function titleFor(id) {
+        if (id.startsWith(":window:")) return groups.windows(id)[0]?.appId || "Окно"
+        return shortcuts[id]?.[0] || entry(id)?.name || id
+    }
     function launch(id) {
         const shortcut=shortcuts[id]
         const app=entry(id)

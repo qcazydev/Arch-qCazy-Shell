@@ -15,7 +15,7 @@ def main():
               if updating else
               "Установить qCazy Shell в домашнюю папку и запустить без автозагрузки? "
               "Установка недостающих пакетов потребует отдельного подтверждения.")
-    if dialog("--yesno", "qCazy Shell 1.1.2\n\n"+prompt):
+    if dialog("--yesno", "qCazy Shell 1.1.3\n\n"+prompt):
         return
     command = ["bash","update.sh"] if updating else ["bash","install.sh","--gui"]
     job = subprocess.run(command, cwd=root, capture_output=True, text=True, errors="replace")

@@ -78,7 +78,7 @@ Card{
             Key{width:179;height:40;base:"#222";label:drawer.confirm==="reboot"?"Подтвердить?":"Перезагрузка";lit:drawer.confirm==="reboot";onHit:drawer.power("reboot")}
             Key{width:179;height:40;base:"#222";label:drawer.confirm==="poweroff"?"Подтвердить?":"Выключение";lit:drawer.confirm==="poweroff";onHit:drawer.power("poweroff")}
         }
-        Key{label:"Настройки    /    qCazy Shell 1.1.2";height:30;width:366;base:"#161616";onHit:drawer.h.route("settings")}
+        Key{label:"Настройки    /    qCazy Shell 1.1.3";height:30;width:366;base:"#161616";onHit:drawer.h.route("settings")}
     }
     Timer{id:delay;interval:380;onRunningChanged:if(running)drawer.h.route("close");onTriggered:drawer.h.route("screenshot")}
 }
